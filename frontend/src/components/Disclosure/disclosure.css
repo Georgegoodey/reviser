@@ -1,0 +1,4 @@
+.disclosure { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.disclosure summary { cursor: pointer; padding: var(--space-2) var(--space-3); font-weight: 600; }
+.disclosure summary:hover { background: var(--surface-2); }
+.disclosure-body { padding: var(--space-3); border-top: 1px solid var(--border); }

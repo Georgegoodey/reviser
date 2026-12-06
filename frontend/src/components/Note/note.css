@@ -1,0 +1,5 @@
+.note { padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); border-left: 4px solid; display: flex; flex-direction: column; gap: 2px; }
+.note-info { background: var(--info-soft); border-color: var(--info); }
+.note-ok { background: var(--ok-soft); border-color: var(--ok); }
+.note-warn { background: var(--warn-soft); border-color: var(--warn); }
+.note-danger { background: var(--danger-soft); border-color: var(--danger); }

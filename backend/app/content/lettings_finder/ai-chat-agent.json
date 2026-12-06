@@ -1,0 +1,62 @@
+{
+  "slug": "fc-llm-agent-tools",
+  "title": "LLM agents: tool design and Python concurrency basics",
+  "description": "General principles for tools used by LLM agents, bounded retries, context variables and stateless processes.",
+  "source_project": null,
+  "cards": [
+    {
+      "key": "llm-rows",
+      "front": "A tool that queries a large dataset returns only a small number of rows to the LLM. Why?",
+      "back": "To protect the model's context. Tools should use pagination, filtering or truncation with sensible defaults.",
+      "explanation": "Large tool results consume the agent's context window. Anthropic recommends pagination, range selection, filtering and truncation with sensible default parameter values, and steering the agent toward narrower queries.",
+      "difficulty": "easy",
+      "source": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+      "tags": ["llm", "agents", "context"]
+    },
+    {
+      "key": "sql-error-budget",
+      "front": "Why cap how many times a tool may fail in one agent run, and what should happen when the cap is reached?",
+      "back": "A cap keeps the agent from looping forever. Past it, the tool stops running and tells the model to stop retrying and explain what it tried.",
+      "explanation": "Agents often run in a loop, so developers commonly add stopping conditions such as a maximum number of iterations to keep them under control.",
+      "difficulty": "medium",
+      "source": "https://www.anthropic.com/engineering/building-effective-agents",
+      "tags": ["agents", "llm", "reliability"]
+    },
+    {
+      "key": "contextvar-list",
+      "front": "Code in a worker thread runs in a copy of the caller's `contextvars` context. To count events across such calls, why store a mutable list in the `ContextVar` rather than rebinding an int with `set()`?",
+      "back": "A `set()` is recorded only in the copied context and is lost when it exits, but the copy is shallow, so mutating a shared list is seen by the original.",
+      "explanation": "Changes made with `ContextVar.set()` belong to the context they ran in, and exiting that context reverts them. `Context.copy()` is a shallow copy, so both contexts refer to the same list object.",
+      "difficulty": "hard",
+      "source": "https://docs.python.org/3/library/contextvars.html",
+      "tags": ["python", "contextvars", "concurrency"]
+    },
+    {
+      "key": "errors-as-strings",
+      "front": "Why should a tool for an LLM agent return a clear, actionable error message instead of an opaque error code or traceback?",
+      "back": "The model reads the message, can correct its call and retry.",
+      "explanation": "Anthropic advises prompt-engineering error responses so they communicate specific, actionable improvements, rather than returning opaque codes or tracebacks the model cannot act on.",
+      "difficulty": "medium",
+      "source": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+      "tags": ["agents", "llm", "errors"]
+    },
+    {
+      "key": "search-syntax",
+      "front": "In PostgreSQL's `websearch_to_tsquery`, how are unquoted words, `\"quoted text\"`, the word `or` and a leading `-` treated?",
+      "back": "Unquoted words are ANDed, quoted text is a phrase, `or` is OR, and `-` negates a term.",
+      "explanation": "Unquoted text becomes terms joined by `&`, quoted text becomes a phrase using `<->`, `or` becomes `|`, and a dash becomes `!`.",
+      "difficulty": "medium",
+      "source": "https://www.postgresql.org/docs/current/textsearch-controls.html",
+      "tags": ["postgres", "full-text-search"]
+    },
+    {
+      "key": "chat-memory",
+      "front": "If an app keeps conversation state only in a process's memory, what is the consequence under twelve-factor principles, and where should durable state live?",
+      "back": "A restart wipes it, since processes should be stateless. Persistent data belongs in a stateful backing service such as a database.",
+      "explanation": "Twelve-factor processes are stateless and share-nothing, and the app never assumes in-memory data will be available on a future request. A restart will usually wipe local memory and filesystem state.",
+      "difficulty": "easy",
+      "source": "https://12factor.net/processes",
+      "tags": ["twelve-factor", "state", "architecture"]
+    }
+  ]
+}

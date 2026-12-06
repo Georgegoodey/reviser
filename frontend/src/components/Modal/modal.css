@@ -1,0 +1,13 @@
+.modal {
+  width: min(520px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 30%);
+}
+.modal::backdrop { background: rgb(10 12 24 / 55%); }
+.modal-body { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5); }
+.modal-content { display: flex; flex-direction: column; gap: var(--space-3); }
+.modal-footer { display: flex; justify-content: flex-end; gap: var(--space-2); }

@@ -1,0 +1,71 @@
+{
+  "slug": "fc-python-app-structure",
+  "title": "Python web apps: structure, startup and configuration",
+  "description": "General principles for assembling, starting, configuring and testing a FastAPI-style Python web service.",
+  "source_project": null,
+  "cards": [
+    {
+      "key": "create-app",
+      "front": "Why build a web app inside a factory function that accepts optional settings or shared resources, instead of reading everything at import time?",
+      "back": "So tests can supply their own settings or fakes, while production passes nothing and uses the real environment.",
+      "explanation": "Tests should not run the real dependencies. FastAPI's dependency overrides exist for the same reason: you do not want the original dependency (or its sub-dependencies) to run in a test.",
+      "difficulty": "medium",
+      "source": "https://fastapi.tiangolo.com/advanced/testing-dependencies/",
+      "tags": ["fastapi", "testing", "design"]
+    },
+    {
+      "key": "thread-limiter",
+      "front": "FastAPI runs plain `def` handlers in a worker thread pool whose default limit is 40 threads. Why might you lower that limit to the size of your database connection pool?",
+      "back": "With more threads than pooled connections, a burst of requests would all queue inside the connection pool and could time out there. A lower thread limit makes the burst wait in the thread pool instead.",
+      "explanation": "AnyIO's default worker thread limiter is 40 and can be changed by setting `total_tokens` on `to_thread.current_default_thread_limiter()`. Matching it to the connection pool means no thread starts work it cannot get a connection for.",
+      "difficulty": "hard",
+      "source": "https://anyio.readthedocs.io/en/stable/threads.html",
+      "tags": ["fastapi", "anyio", "concurrency", "database"]
+    },
+    {
+      "key": "runtime",
+      "front": "Where should a web app create resources that every request shares, such as a database connection pool, and when?",
+      "back": "In the app's lifespan handler, once before it starts taking requests, with cleanup after the `yield`.",
+      "explanation": "FastAPI's `lifespan` context manager runs once at startup and once at shutdown, which suits shared resources like connection pools. They are shared among requests rather than created per request.",
+      "difficulty": "easy",
+      "source": "https://fastapi.tiangolo.com/advanced/events/",
+      "tags": ["fastapi", "lifespan", "design"]
+    },
+    {
+      "key": "runtime-global",
+      "front": "A scheduler stores jobs in a persistent job store. Why can a job not simply receive a live shared object, such as an app context, as an argument?",
+      "back": "Persisted jobs need a globally accessible target callable and serializable arguments, so a live object cannot be passed in. The job has to look shared state up from module-level code.",
+      "explanation": "APScheduler requires that, with any serializing job store, the target callable is globally accessible and its arguments are serializable. Only the in-memory store skips serialization.",
+      "difficulty": "hard",
+      "source": "https://apscheduler.readthedocs.io/en/3.x/userguide.html",
+      "tags": ["apscheduler", "design", "serialization"]
+    },
+    {
+      "key": "db-down-at-start",
+      "front": "In Docker Compose, why can an app container fail on startup even though its database service is listed as a dependency, and how do you fix it?",
+      "back": "By default Compose waits only until the database container is running, not ready. Use `depends_on` with `condition: service_healthy` and a healthcheck on the database.",
+      "explanation": "Compose does not wait for a container to be ready, only running, so the app may start before the database accepts connections. A healthcheck condition makes Compose wait until it passes.",
+      "difficulty": "medium",
+      "source": "https://docs.docker.com/compose/how-tos/startup-order/",
+      "tags": ["docker", "compose", "healthcheck", "resilience"]
+    },
+    {
+      "key": "production-validation",
+      "front": "Why validate settings inside the settings model (for example with a model validator) so that a production deployment with missing or development values refuses to start?",
+      "back": "Raising an error in the validator makes construction of the settings fail immediately, so the mistake shows up at startup rather than later at runtime.",
+      "explanation": "Pydantic validators signal failure by raising `ValueError` (the most common choice), and a model validator runs after the whole model is validated, so it can check combinations of fields.",
+      "difficulty": "medium",
+      "source": "https://pydantic.dev/docs/validation/latest/concepts/validators/",
+      "tags": ["pydantic", "configuration", "fail-fast"]
+    },
+    {
+      "key": "error-mapping",
+      "front": "In FastAPI, how do you turn a specific exception type, raised anywhere in your code, into a chosen HTTP status code and JSON body?",
+      "back": "Register a handler with `@app.exception_handler(ExceptionType)` that returns a `JSONResponse` with the status code and content you want.",
+      "explanation": "FastAPI lets you add custom exception handlers with `@app.exception_handler()`. Raising the exception anywhere in a path operation then produces the handler's response instead of a generic server error.",
+      "difficulty": "easy",
+      "source": "https://fastapi.tiangolo.com/tutorial/handling-errors/",
+      "tags": ["fastapi", "errors"]
+    }
+  ]
+}

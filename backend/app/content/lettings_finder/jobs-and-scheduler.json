@@ -1,0 +1,71 @@
+{
+  "slug": "fc-python-async-and-scheduling",
+  "title": "Python: asyncio and job scheduling",
+  "description": "Background tasks, locks and blocking calls in asyncio, and how APScheduler handles ids, missed runs and overlapping runs.",
+  "source_project": null,
+  "cards": [
+    {
+      "key": "overlap",
+      "front": "How can an asyncio program skip a new run of a job when the previous run of the same job is still in progress?",
+      "back": "Keep one `asyncio.Lock` per job and check `lock.locked()`. If it is held, log and return instead of waiting.",
+      "explanation": "An `asyncio.Lock` gives tasks exclusive access to a shared resource, and `locked()` reports whether it is held. Checking it first lets the second run skip instead of queueing behind the first.",
+      "difficulty": "medium",
+      "source": "https://docs.python.org/3/library/asyncio-sync.html",
+      "tags": ["asyncio", "lock", "concurrency"]
+    },
+    {
+      "key": "scheduler-defaults",
+      "front": "In APScheduler 3.x, what do the job options `coalesce`, `max_instances` and `misfire_grace_time` do?",
+      "back": "`coalesce` merges several missed runs into one. `max_instances` caps concurrently running copies of a job (default 1). `misfire_grace_time` is how many seconds late a run may still start.",
+      "explanation": "When the scheduler wakes up after being down or busy, it compares each missed run time with `misfire_grace_time` and, with coalescing on, runs the job once instead of many times. `max_instances` stops a slow job from overlapping with itself.",
+      "difficulty": "medium",
+      "source": "https://apscheduler.readthedocs.io/en/3.x/userguide.html",
+      "tags": ["apscheduler", "scheduling"]
+    },
+    {
+      "key": "replace-existing",
+      "front": "In APScheduler 3.x, why give each job an explicit id and pass `replace_existing=True` when you schedule jobs in a persistent job store at every application start?",
+      "back": "A persistent store keeps jobs across restarts, so re-adding a job with the same id would raise `ConflictingIdError`. `replace_existing=True` replaces the stored job instead.",
+      "explanation": "Job ids must be unique within a store, and the store raises `ConflictingIdError` when a job with the same id already exists. With `replace_existing=True` the stored job is overwritten, so start-up code can be re-run safely, and it also lets you reschedule a job after its settings change.",
+      "difficulty": "hard",
+      "source": "https://apscheduler.readthedocs.io/en/3.x/modules/jobstores/base.html",
+      "tags": ["apscheduler", "job-store", "idempotency"]
+    },
+    {
+      "key": "catch-up",
+      "front": "A scheduler is down when a job is due. In APScheduler 3.x, what decides whether that missed run still happens after a restart?",
+      "back": "The job's `misfire_grace_time`. If the run is later than the grace time allows, it is skipped; otherwise it runs late.",
+      "explanation": "On start-up the scheduler checks every missed run time against the job's `misfire_grace_time`. A larger value lets runs that are hours late still execute, and `coalesce` collapses several of them into one run.",
+      "difficulty": "medium",
+      "source": "https://apscheduler.readthedocs.io/en/3.x/userguide.html",
+      "tags": ["apscheduler", "misfire", "resilience"]
+    },
+    {
+      "key": "spawn-task",
+      "front": "Why should a \"fire-and-forget\" `asyncio.create_task()` result be stored in a collection, with a done-callback that removes it?",
+      "back": "The event loop keeps only weak references to tasks, so an unreferenced task may be garbage collected before it finishes. A set keeps a strong reference and the callback discards finished tasks.",
+      "explanation": "The asyncio docs warn that a task that is not referenced elsewhere can disappear mid-execution. Removing each task from the set when it completes stops the set from growing forever.",
+      "difficulty": "medium",
+      "source": "https://docs.python.org/3/library/asyncio-task.html#asyncio.create_task",
+      "tags": ["asyncio", "tasks"]
+    },
+    {
+      "key": "seed-settings",
+      "front": "In PostgreSQL, how do you insert default rows at start-up without overwriting rows that users have already edited?",
+      "back": "Use `INSERT ... ON CONFLICT (key_column) DO NOTHING`, which skips rows that already exist.",
+      "explanation": "`ON CONFLICT DO NOTHING` avoids inserting a row that conflicts with an existing one, while `DO UPDATE` would replace the existing values. Seeding is then safe to repeat on every start.",
+      "difficulty": "easy",
+      "source": "https://www.postgresql.org/docs/current/sql-insert.html",
+      "tags": ["postgres", "sql", "idempotency"]
+    },
+    {
+      "key": "to-thread",
+      "front": "How do you call a blocking, synchronous function (for example a synchronous database driver call) from async code without freezing the event loop?",
+      "back": "Run it in a worker thread with `await asyncio.to_thread(func, *args)`.",
+      "explanation": "A blocking call made directly inside a coroutine stops the whole event loop until it returns. `asyncio.to_thread` runs it in another thread and is intended for IO-bound blocking functions.",
+      "difficulty": "easy",
+      "source": "https://docs.python.org/3/library/asyncio-task.html#asyncio.to_thread",
+      "tags": ["asyncio", "threads", "blocking-io"]
+    }
+  ]
+}

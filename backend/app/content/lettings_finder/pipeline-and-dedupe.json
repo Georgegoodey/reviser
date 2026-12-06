@@ -1,0 +1,81 @@
+{
+  "slug": "fc-data-cleaning-and-transactions",
+  "title": "Python and Postgres: cleaning data and merging safely",
+  "description": "Regex search versus full match, exact money arithmetic with Decimal, combinations, COALESCE and atomic transactions.",
+  "source_project": null,
+  "cards": [
+    {
+      "key": "postcode-normalise",
+      "front": "To pull a postcode-like token out of free text, would you use `re.search`, `re.match` or `re.fullmatch`, and how do they differ?",
+      "back": "`re.search`: finds the first match anywhere in the string. `re.match` only matches at the start, and `re.fullmatch` requires the whole string to match.",
+      "explanation": "Use `search` to extract a pattern from surrounding text, and `fullmatch` to validate that an entire value has the right shape.",
+      "difficulty": "easy",
+      "source": "https://docs.python.org/3/library/re.html",
+      "tags": [
+        "regex",
+        "text"
+      ]
+    },
+    {
+      "key": "pcm-pw",
+      "front": "How do you round a `Decimal` money value to two decimal places (pennies)?",
+      "back": "Use `quantize`, for example `amount.quantize(Decimal('0.01'))`, which rounds to a fixed exponent.",
+      "explanation": "`quantize` is intended for monetary applications that round results to a fixed number of places. The rounding mode comes from the `rounding` argument or the current context.",
+      "difficulty": "medium",
+      "source": "https://docs.python.org/3/library/decimal.html",
+      "tags": [
+        "money",
+        "decimal"
+      ]
+    },
+    {
+      "key": "decimal-from-str",
+      "front": "Why build a `Decimal` from a string such as `Decimal('1.1')` instead of from the float `1.1`?",
+      "back": "A float is converted to its exact binary value, which is not 1.1 (`Decimal(1.1)` has dozens of extra digits). A string is parsed exactly as written.",
+      "explanation": "Binary floating point cannot represent values such as 1.1 exactly, and `Decimal(float)` keeps that error. Decimal arithmetic on string-built values is exact, which is why it is preferred for accounting.",
+      "difficulty": "medium",
+      "source": "https://docs.python.org/3/library/decimal.html",
+      "tags": [
+        "money",
+        "decimal",
+        "floats"
+      ]
+    },
+    {
+      "key": "clique",
+      "front": "What does `itertools.combinations(ids, 2)` produce, and what is it good for when checking that every pair in a group satisfies a condition?",
+      "back": "Every unordered pair of distinct positions, each once, for example A-B, A-C, B-C for three items. Check each pair against a set of accepted pairs.",
+      "explanation": "Combinations emit r-length subsequences in input order, without repeats of the same positions. It gives exactly n(n-1)/2 pairs to test, so a chain A-B and B-C will fail on the missing A-C pair.",
+      "difficulty": "medium",
+      "source": "https://docs.python.org/3/library/itertools.html#itertools.combinations",
+      "tags": [
+        "itertools",
+        "algorithms"
+      ]
+    },
+    {
+      "key": "plan-vs-apply",
+      "front": "Why should a multi-step change, such as merging several rows into one, run inside a single database transaction?",
+      "back": "A transaction is atomic: all steps take effect together or none do, and other transactions never see the half-finished state.",
+      "explanation": "If an error stops the work part-way, the transaction is rolled back and nothing changes.",
+      "difficulty": "medium",
+      "source": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+      "tags": [
+        "transactions",
+        "postgres"
+      ]
+    },
+    {
+      "key": "survivor",
+      "front": "In SQL, how do you fill a column from the first available non-null value among several candidates?",
+      "back": "`COALESCE(a, b, c)` returns the first argument that is not null, or null if all are null.",
+      "explanation": "It is commonly used to fill gaps in a kept row from others being merged in. Arguments to the right of the first non-null one are not evaluated.",
+      "difficulty": "easy",
+      "source": "https://www.postgresql.org/docs/current/functions-conditional.html",
+      "tags": [
+        "sql",
+        "postgres"
+      ]
+    }
+  ]
+}

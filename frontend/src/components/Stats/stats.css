@@ -1,0 +1,5 @@
+.stat-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3); margin: 0; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow); }
+.stat dt { font-size: 0.82rem; color: var(--text-muted); }
+.stat dd { margin: 0; font-size: 1.8rem; font-weight: 700; line-height: 1.2; }
+.stat p { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }

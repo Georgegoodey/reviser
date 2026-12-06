@@ -1,0 +1,35 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keys, type QuizRequest } from "@/lib";
+import { quizApi } from "./api";
+
+export const useTopics = () => useQuery({ queryKey: keys.topics, queryFn: quizApi.topics });
+export const useQuizHistory = () => useQuery({ queryKey: keys.quizzes, queryFn: quizApi.list });
+export const useQuiz = (id: number) => useQuery({ queryKey: keys.quiz(id), queryFn: () => quizApi.get(id), staleTime: Infinity });
+
+export function useStartQuiz() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: QuizRequest) => quizApi.start(body),
+    onSuccess: (quiz) => {
+      qc.setQueryData(keys.quiz(quiz.id), quiz);
+      return qc.invalidateQueries({ queryKey: keys.quizzes, exact: true });
+    },
+  });
+}
+
+export function useAnswer(quizId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { questionId: number; choiceId: number }) => quizApi.answer(quizId, v.questionId, v.choiceId),
+    // the answer carries the revealed detail, so the cached quiz is patched rather than refetched
+    onSuccess: (res, v) => {
+      qc.setQueryData(keys.quiz(quizId), (old: import("@/lib").Quiz | undefined) =>
+        old && {
+          ...old,
+          ...res.quiz,
+          questions: old.questions.map((q) => (q.question_id === v.questionId ? { ...q, answer: res.answer } : q)),
+        });
+      return Promise.all([qc.invalidateQueries({ queryKey: keys.quizzes, exact: true }), qc.invalidateQueries({ queryKey: keys.stats })]);
+    },
+  });
+}

@@ -1,0 +1,73 @@
+{
+  "slug": "fc-async-jobs-and-rate-limits",
+  "title": "Async workers, repeatable jobs and rate limits",
+  "description": "Idempotent batch jobs, asyncio queues, events and threads, HTTP 429, and two PostgreSQL query patterns (DISTINCT ON and FILTER).",
+  "source_project": null,
+  "cards": [
+    {
+      "key": "safe-to-rerun",
+      "front": "What makes a batch job safe to run repeatedly, and how can you design one that way?",
+      "back": "It is idempotent: repeating it causes no extra side effects, for example by only processing items that are still missing a result.",
+      "explanation": "Retrying is only safe when a repeat call does not duplicate work or effects. Skipping already-completed items achieves that without costly reconciliation.",
+      "difficulty": "medium",
+      "source": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+      "tags": [
+        "idempotent",
+        "jobs",
+        "reliability"
+      ]
+    },
+    {
+      "key": "worker-queue",
+      "front": "How can you spread a batch of work across several concurrent `asyncio` workers?",
+      "back": "Put the items in an `asyncio.Queue`, start several worker tasks that pull from it, and wait for them (`join()` or `asyncio.gather`).",
+      "explanation": "Queues are meant to distribute work between several concurrent tasks. Workers take items until the queue is empty, and `get_nowait()` raises `QueueEmpty` when nothing is left.",
+      "difficulty": "medium",
+      "source": "https://docs.python.org/3/library/asyncio-queue.html",
+      "tags": [
+        "asyncio",
+        "queue",
+        "concurrency"
+      ]
+    },
+    {
+      "key": "stop-event",
+      "front": "How can one `asyncio` task tell many other tasks to stop, such as when a time budget runs out?",
+      "back": "Share an `asyncio.Event`: call `set()` to signal, and have each task check `is_set()` (or await `wait()`) before continuing.",
+      "explanation": "An event notifies multiple tasks that something has happened through an internal flag that starts false. Note that `asyncio.Event` is not thread-safe.",
+      "difficulty": "easy",
+      "source": "https://docs.python.org/3/library/asyncio-sync.html",
+      "tags": [
+        "asyncio",
+        "event",
+        "concurrency"
+      ]
+    },
+    {
+      "key": "latest-route",
+      "front": "In PostgreSQL, how do you select only the latest row per group, such as the newest reading for each sensor?",
+      "back": "`SELECT DISTINCT ON (group_col) ... ORDER BY group_col, ts DESC`.",
+      "explanation": "`DISTINCT ON` keeps the first row of each group, and which row is first is unpredictable without `ORDER BY`. The `DISTINCT ON` expressions must match the leftmost `ORDER BY` expressions.",
+      "difficulty": "medium",
+      "source": "https://www.postgresql.org/docs/current/sql-select.html",
+      "tags": [
+        "sql",
+        "postgres",
+        "distinct-on"
+      ]
+    },
+    {
+      "key": "filter-pivot",
+      "front": "How can one PostgreSQL query compute several conditional aggregates, such as a separate `max` per category in its own column?",
+      "back": "Give each aggregate a `FILTER (WHERE ...)` clause, for example `max(x) FILTER (WHERE kind = 'a')`.",
+      "explanation": "With `FILTER`, only rows where the condition is true are fed to that aggregate, and every aggregate in the query can have its own filter.",
+      "difficulty": "medium",
+      "source": "https://www.postgresql.org/docs/current/sql-expressions.html",
+      "tags": [
+        "sql",
+        "postgres",
+        "aggregates"
+      ]
+    }
+  ]
+}

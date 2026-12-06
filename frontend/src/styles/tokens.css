@@ -1,0 +1,63 @@
+/* Design tokens. Components use these names only, never raw colours.
+   Theme = data-theme="light" | "dark" on <html> (see hooks/useTheme.ts). */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef0f6;
+  --border: #d9dce6;
+  --text: #1b1d2a;
+  --text-muted: #5b6075;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #e8e7fd;
+  --on-accent: #ffffff;
+  --ok: #178a4c;
+  --ok-soft: #ddf4e7;
+  --warn: #a15c00;
+  --warn-soft: #fdeccd;
+  --danger: #c62a2f;
+  --danger-soft: #fbe3e2;
+  --info: #1d6fb8;
+  --info-soft: #dcecfa;
+  --shadow: 0 1px 2px rgb(20 22 40 / 8%), 0 4px 12px rgb(20 22 40 / 6%);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12131c;
+  --surface: #1b1d2b;
+  --surface-2: #252840;
+  --border: #363a57;
+  --text: #eceefa;
+  --text-muted: #a1a6c4;
+  --accent: #8b85ff;
+  --accent-hover: #a29dff;
+  --accent-soft: #2c2a5c;
+  --on-accent: #12131c;
+  --ok: #5fd08e;
+  --ok-soft: #173a29;
+  --warn: #f0b45a;
+  --warn-soft: #3f2e11;
+  --danger: #ff8f8c;
+  --danger-soft: #431a1d;
+  --info: #7bb8f0;
+  --info-soft: #172f48;
+  --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 12px rgb(0 0 0 / 30%);
+}
+
+:root {
+  --radius: 10px;
+  --radius-sm: 6px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --header-h: 56px;
+  --t-fast: 120ms;
+}

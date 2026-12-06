@@ -1,0 +1,139 @@
+/** Shapes returned by the API (backend/app/schemas.py). Dates arrive as ISO strings. */
+
+export type Difficulty = "easy" | "medium" | "hard";
+export type Grade = "again" | "hard" | "good" | "easy";
+
+// ── flashcards ──
+
+export interface Flashcard {
+  id: number;
+  deck_slug: string;
+  /** From a content file: edit the file, the app will not delete it. */
+  managed: boolean;
+  front: string;
+  back: string;
+  explanation: string;
+  difficulty: Difficulty;
+  /** A page where the answer can be checked. */
+  source: string | null;
+  tags: string[];
+  due_at: string;
+  interval_days: number;
+  repetitions: number;
+  lapses: number;
+  ease: number;
+  last_reviewed_at: string | null;
+}
+
+export interface NewFlashcard {
+  front: string;
+  back: string;
+  explanation?: string;
+  difficulty?: Difficulty;
+  source?: string;
+  tags?: string[];
+}
+
+export interface Deck {
+  slug: string;
+  title: string;
+  description: string;
+  source_project: string | null;
+  managed: boolean;
+  total: number;
+  due: number;
+  new: number;
+}
+
+export interface ReviewResult {
+  flashcard: Flashcard;
+  next_due_in: string;
+}
+
+// ── multiple choice and quizzes ──
+
+export interface Topic {
+  slug: string;
+  title: string;
+  description: string;
+  source_project: string | null;
+  total: number;
+  easy: number;
+  medium: number;
+  hard: number;
+}
+
+export interface QuizChoice {
+  id: number;
+  text: string;
+}
+
+/** What happened when a question was answered; only present once it has been. */
+export interface AnswerDetail {
+  choice_id: number;
+  is_correct: boolean;
+  correct_choice_id: number;
+  explanation: string;
+  source: string;
+}
+
+export interface QuizQuestion {
+  question_id: number;
+  position: number;
+  front: string;
+  difficulty: Difficulty;
+  tags: string[];
+  choices: QuizChoice[];
+  answer: AnswerDetail | null;
+}
+
+export interface QuizSummary {
+  id: number;
+  topic_slug: string | null;
+  topic_title: string | null;
+  difficulty: Difficulty | null;
+  started_at: string;
+  finished_at: string | null;
+  total: number;
+  answered: number;
+  correct: number;
+}
+
+export interface Quiz extends QuizSummary {
+  questions: QuizQuestion[];
+}
+
+export interface QuizRequest {
+  topic?: string;
+  difficulty?: Difficulty;
+  count: number;
+}
+
+export interface AnswerResult {
+  answer: AnswerDetail;
+  quiz: QuizSummary;
+}
+
+// ── stats ──
+
+export interface DeckStats {
+  slug: string;
+  title: string;
+  total: number;
+  due: number;
+  new: number;
+  mature: number;
+}
+
+export interface Stats {
+  total_cards: number;
+  due_now: number;
+  new_cards: number;
+  reviewed_today: number;
+  streak_days: number;
+  decks: DeckStats[];
+  quizzes_taken: number;
+  questions_answered: number;
+  /** null until a question has been answered. */
+  quiz_accuracy_percent: number | null;
+}

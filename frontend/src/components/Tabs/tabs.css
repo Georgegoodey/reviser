@@ -1,0 +1,5 @@
+.tabs { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tab { border: 0; background: transparent; padding: 8px 14px; cursor: pointer; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tab:hover { color: var(--text); }
+.tab-on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.tab-count { margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--surface-2); font-size: 0.75rem; color: var(--text-muted); }

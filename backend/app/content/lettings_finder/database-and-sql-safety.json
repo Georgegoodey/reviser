@@ -1,0 +1,116 @@
+{
+  "slug": "fc-postgres-safe-sql-access",
+  "title": "Postgres: safe SQL access and connection handling",
+  "description": "Defence in depth for untrusted SQL, least-privilege roles, views, comments, and psycopg pool and transaction habits.",
+  "source_project": null,
+  "cards": [
+    {
+      "key": "two-layers",
+      "front": "Untrusted or generated SQL is protected by an application-side check plus a restricted database role. Why use both, and which is the real security boundary?",
+      "back": "Defence in depth. The least-privilege database role is the real boundary; the application check is an extra layer.",
+      "explanation": "A check in application code can have gaps or be bypassed, so the database itself must refuse anything the account should never do. Minimising the privileges of every database account limits the damage if an attack gets through.",
+      "difficulty": "medium",
+      "source": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "tags": ["security", "sql", "least-privilege"]
+    },
+    {
+      "key": "what-validate-accepts",
+      "front": "For a SQL fragment that cannot be bound as a parameter (such as a table name or sort direction), should you validate it with an allow-list or a deny-list?",
+      "back": "An allow-list: map the user's choice to a small set of application-owned values and reject everything else.",
+      "explanation": "Enumerating what is permitted is far safer than trying to enumerate every bad input. Escaping or filtering untrusted text is discouraged in favour of parameters and fixed allowed values.",
+      "difficulty": "medium",
+      "source": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "tags": ["security", "sql", "validation"]
+    },
+    {
+      "key": "denied-functions",
+      "front": "Why is it dangerous to let untrusted SQL call PostgreSQL administrative functions such as `pg_read_file` or `set_config`?",
+      "back": "`pg_read_file` can read files on the database server, and `set_config` changes run-time settings, so they reach beyond the data the query should see.",
+      "explanation": "File-reading functions are restricted to superusers (or explicitly granted roles) for this reason, and a session can alter its own settings with `set_config`. Block such functions in any guard, but rely on a least-privilege role as the backstop.",
+      "difficulty": "medium",
+      "source": "https://www.postgresql.org/docs/current/functions-admin.html",
+      "tags": ["postgres", "security"]
+    },
+    {
+      "key": "readonly-role-defaults",
+      "front": "How can you give a PostgreSQL role read-only transactions and a statement time limit by default for every new session?",
+      "back": "`ALTER ROLE name SET default_transaction_read_only = on` and `ALTER ROLE name SET statement_timeout = '10s'`.",
+      "explanation": "`ALTER ROLE ... SET` makes the value the session default each time that role logs in. It is only a default, so pair it with SELECT-only privileges rather than relying on it alone.",
+      "difficulty": "medium",
+      "source": "https://www.postgresql.org/docs/current/sql-alterrole.html",
+      "tags": ["postgres", "security", "roles"]
+    },
+    {
+      "key": "lazy-ro-pool",
+      "front": "Why might you create a psycopg connection pool with `open=False` and open it explicitly later instead of opening it in the constructor?",
+      "back": "So connections are only made once the application is ready, for example after the database objects or roles they need exist.",
+      "explanation": "Opening in the constructor starts connecting immediately, which suits a global pool created at import time but is not always what you want, and the psycopg docs now recommend choosing `open` explicitly.",
+      "difficulty": "medium",
+      "source": "https://www.psycopg.org/psycopg3/docs/advanced/pool.html",
+      "tags": ["connection-pool", "psycopg"]
+    },
+    {
+      "key": "rollback-after-read",
+      "front": "Why should you end the transaction (commit or roll back) after a read-only `SELECT` on a pooled psycopg connection?",
+      "back": "Psycopg starts a transaction even for a SELECT, and leaving it open (idle in transaction) holds locks and can bloat tables.",
+      "explanation": "A connection that sits idle inside a transaction is an undesirable state for a long-running program. Ending the transaction before returning the connection to the pool avoids that.",
+      "difficulty": "medium",
+      "source": "https://www.psycopg.org/psycopg3/docs/basic/transactions.html",
+      "tags": ["connection-pool", "transactions", "psycopg"]
+    },
+    {
+      "key": "decimal-to-float",
+      "front": "Why does `json.dumps` fail on a `decimal.Decimal`, and how do you fix it?",
+      "back": "`Decimal` is not one of the types the JSON encoder knows, so it raises `TypeError`; pass a `default=` function (or convert beforehand) to emit a number or string.",
+      "explanation": "Only dict, list, tuple, str, int, float, bool and None are encoded by default, and anything else raises `TypeError` unless `default` handles it. Converting to `float` loses exact precision, so use a string if exactness matters.",
+      "difficulty": "easy",
+      "source": "https://docs.python.org/3/library/json.html",
+      "tags": ["python", "json", "decimal"]
+    },
+    {
+      "key": "view-comments",
+      "front": "What does PostgreSQL's `COMMENT ON COLUMN` do, and why is it useful for documenting units and meanings?",
+      "back": "It stores a description on a column (or other object) in the database itself, readable with tools like psql or `col_description`.",
+      "explanation": "Keeping meanings such as units next to the schema lets any client, including tooling that builds schema context, read them instead of guessing. Any user connected to the database can see the comments, so never put secrets in them.",
+      "difficulty": "easy",
+      "source": "https://www.postgresql.org/docs/current/sql-comment.html",
+      "tags": ["postgres", "documentation"]
+    },
+    {
+      "key": "semantic-layer",
+      "front": "Why encapsulate joins and derived calculations in a database view?",
+      "back": "A view gives consumers a stable, consistent interface that hides the table structure, so their queries stay simple.",
+      "explanation": "The PostgreSQL tutorial calls liberal use of views a key aspect of good SQL design, since tables can change as the application evolves while the view stays the same.",
+      "difficulty": "easy",
+      "source": "https://www.postgresql.org/docs/current/tutorial-views.html",
+      "tags": ["views", "sql", "design"]
+    },
+    {
+      "key": "conn-context",
+      "front": "What does a psycopg pool's `connection()` context manager do when the block succeeds, and when it raises?",
+      "back": "It commits on success and rolls back on an exception, then returns the connection to the pool.",
+      "explanation": "The pool applies normal connection context behaviour when the block exits. A connection that turns out to be broken is replaced by a new one.",
+      "difficulty": "easy",
+      "source": "https://www.psycopg.org/psycopg3/docs/api/pool.html",
+      "tags": ["psycopg", "connection-pool", "transactions"]
+    },
+    {
+      "key": "downgrade-keeps-role",
+      "front": "In PostgreSQL, is a role scoped to a single database, and what does that mean for a migration that creates one?",
+      "back": "No. Roles are global across the database cluster, so a migration should not casually drop a role other databases may use.",
+      "explanation": "A role created in one database exists for the whole cluster installation. A downgrade that only revokes the role's access in its own database is the safer choice.",
+      "difficulty": "medium",
+      "source": "https://www.postgresql.org/docs/current/database-roles.html",
+      "tags": ["postgres", "roles", "migrations"]
+    },
+    {
+      "key": "percent-escape",
+      "front": "When you run a SQL string through psycopg with query parameters, how do you write a literal percent sign in the SQL?",
+      "back": "Write it as `%%`.",
+      "explanation": "When parameters are used, `%` introduces a placeholder such as `%s`, so a literal percent sign must be doubled.",
+      "difficulty": "easy",
+      "source": "https://www.psycopg.org/psycopg3/docs/basic/params.html",
+      "tags": ["psycopg", "sql", "parameters"]
+    }
+  ]
+}

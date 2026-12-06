@@ -1,0 +1,98 @@
+{
+  "slug": "fc-frontend-and-tooling",
+  "title": "Frontend and tooling principles",
+  "description": "General web and tooling practices: fetch error handling, TypeScript type guards, media queries, CSS custom properties, server state, mypy strictness and Alembic migrations.",
+  "source_project": null,
+  "cards": [
+    {
+      "key": "request-wrapper",
+      "front": "Does `fetch()` reject its promise when the server answers with an HTTP error such as 404 or 500? How should a wrapper handle it?",
+      "back": "No. It only rejects on network-level failures. Check `response.ok` (or `status`) and throw an error yourself when it is false.",
+      "explanation": "A 404 or 500 still fulfils the promise with a `Response`. The common pattern is to test `response.ok` and throw, so callers can use one `catch` for both network and HTTP errors.",
+      "difficulty": "easy",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+      "tags": [
+        "fetch",
+        "http",
+        "javascript"
+      ]
+    },
+    {
+      "key": "use-stored-state",
+      "front": "What does a TypeScript type predicate such as `(v: string): v is Mode` let you do, for example to validate a string read from storage?",
+      "back": "It returns a boolean and tells the compiler that when the result is true, the argument has the narrower type `Mode`.",
+      "explanation": "Calling a function with a `parameterName is Type` return type narrows the variable in the branch where it returns true. This lets you check an untrusted string at run time and then use it as a union type safely.",
+      "difficulty": "medium",
+      "source": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates",
+      "tags": [
+        "typescript",
+        "type-guard"
+      ]
+    },
+    {
+      "key": "theme-model",
+      "front": "How do CSS custom properties make it possible to switch a whole page theme by changing one attribute or class on the root element?",
+      "back": "Custom properties inherit and follow the cascade, so redefining them under a selector like `[data-theme=\"x\"]` changes every `var()` use in that scope.",
+      "explanation": "The selector that declares a custom property defines its scope, and descendants inherit the value. Components reference semantic variables with `var()`, and each theme only redefines the variables.",
+      "difficulty": "medium",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties",
+      "tags": [
+        "css",
+        "custom-properties",
+        "theming"
+      ]
+    },
+    {
+      "key": "mobile-switch",
+      "front": "How can JavaScript check a CSS media query and react when it starts or stops matching, for example to switch between a desktop and a mobile layout?",
+      "back": "Call `window.matchMedia(query)`, read `.matches`, and listen for the `change` event on the returned `MediaQueryList`.",
+      "explanation": "`matchMedia` returns an object that reports whether the document matches now and fires `change` when that stops or starts being true. A React hook can store `.matches` in state and update it from the listener.",
+      "difficulty": "medium",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/matchMedia",
+      "tags": [
+        "javascript",
+        "responsive",
+        "media-query"
+      ]
+    },
+    {
+      "key": "frontend-deps",
+      "front": "What problem does TanStack Query solve, and why is it kept separate from a client-state store?",
+      "back": "It fetches, caches, synchronises and updates server state. Server state lives remotely, is asynchronous and can become stale, which general client-state tools handle poorly.",
+      "explanation": "TanStack Query treats data owned by a server as something to cache and refresh, not as local state. Client state, such as UI choices, stays in ordinary state tools.",
+      "difficulty": "medium",
+      "source": "https://tanstack.com/query/latest/docs/framework/react/overview",
+      "tags": [
+        "tanstack-query",
+        "react",
+        "server-state"
+      ]
+    },
+    {
+      "key": "lint-rules",
+      "front": "What does mypy's `disallow_untyped_defs` option (`--disallow-untyped-defs`) do?",
+      "back": "It reports an error for any function definition with missing or incomplete type annotations.",
+      "explanation": "With the flag on, every function must be annotated. It is stricter than `--disallow-incomplete-defs`, which only flags partly annotated functions.",
+      "difficulty": "easy",
+      "source": "https://mypy.readthedocs.io/en/stable/command_line.html",
+      "tags": [
+        "mypy",
+        "typing",
+        "tooling"
+      ]
+    },
+    {
+      "key": "new-migration",
+      "front": "How do you create a new database migration with Alembic, and what does the generated file contain?",
+      "back": "Run `alembic revision -m \"message\"`. The new script has empty `upgrade()` and `downgrade()` functions to fill in.",
+      "explanation": "`upgrade()` applies the schema change and `downgrade()` reverses it. The change is applied later with `alembic upgrade head`.",
+      "difficulty": "easy",
+      "source": "https://alembic.sqlalchemy.org/en/latest/tutorial.html",
+      "tags": [
+        "alembic",
+        "migrations",
+        "database"
+      ]
+    }
+  ]
+}

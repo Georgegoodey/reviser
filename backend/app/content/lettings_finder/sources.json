@@ -1,0 +1,71 @@
+{
+  "slug": "fc-python-adapters-and-polite-clients",
+  "title": "Python: adapters, dataclasses and polite async clients",
+  "description": "Protocols for interchangeable adapters, dataclass defaults and post-init, asyncio locks, monotonic clocks, jitter and HTTP rate limiting.",
+  "source_project": null,
+  "cards": [
+    {
+      "key": "source-protocol",
+      "front": "You want several interchangeable adapter classes to satisfy one interface without a shared base class. Which `typing` feature describes that interface, and must the adapters inherit from it?",
+      "back": "`typing.Protocol`. No: a class that has the required methods and attributes is accepted by static type checkers (structural subtyping, or static duck typing) without inheriting.",
+      "explanation": "A protocol class is written once and type checkers match other classes against its members. Inheritance is how you define the protocol, not how an implementation qualifies for it.",
+      "difficulty": "medium",
+      "source": "https://docs.python.org/3/library/typing.html",
+      "tags": ["typing", "protocol", "design"]
+    },
+    {
+      "key": "raw-listing",
+      "front": "Why does a dataclass field holding a list or dict need `field(default_factory=list)` rather than `= []`?",
+      "back": "A literal mutable default would be one object shared by every instance. `default_factory` calls a function to build a fresh value per instance, and `@dataclass` raises `ValueError` for an unhashable default.",
+      "explanation": "Class-level defaults are shared, so appending to one instance's list would change all of them. The factory is called each time a default is needed.",
+      "difficulty": "easy",
+      "source": "https://docs.python.org/3/library/dataclasses.html",
+      "tags": ["dataclasses", "mutability"]
+    },
+    {
+      "key": "studio-bedrooms",
+      "front": "In a dataclass, where do you put logic that fixes up or derives a field after the generated `__init__` has set the fields?",
+      "back": "In `__post_init__`, which the generated `__init__` calls once all fields are assigned.",
+      "explanation": "It lets you normalise values, for example turn a missing count into a sensible default, so every instance is consistent however it was created. It is only called if the dataclass generates `__init__`.",
+      "difficulty": "easy",
+      "source": "https://docs.python.org/3/library/dataclasses.html",
+      "tags": ["dataclasses", "data-quality"]
+    },
+    {
+      "key": "throttle",
+      "front": "Several asyncio tasks share one object that enforces a minimum delay between requests. How do you stop two tasks from reading and updating its \"next allowed time\" at once?",
+      "back": "Guard the check-and-update with an `asyncio.Lock`, using `async with lock:`.",
+      "explanation": "An `asyncio.Lock` gives tasks exclusive access to shared state and is released automatically when the `async with` block exits. It is not thread-safe, so it only coordinates tasks in one event loop.",
+      "difficulty": "medium",
+      "source": "https://docs.python.org/3/library/asyncio-sync.html",
+      "tags": ["asyncio", "concurrency", "scraping"]
+    },
+    {
+      "key": "monotonic-clock",
+      "front": "To measure the time between requests in code, why prefer `time.monotonic()` over `time.time()`?",
+      "back": "`time.monotonic()` cannot go backwards and is not affected by system clock updates, so differences between two calls are reliable.",
+      "explanation": "The wall clock can be adjusted (for example by NTP), which could make an elapsed time negative or wrong. The monotonic clock's reference point is undefined, so only differences between calls are meaningful.",
+      "difficulty": "medium",
+      "source": "https://docs.python.org/3/library/time.html#time.monotonic",
+      "tags": ["time", "scraping"]
+    },
+    {
+      "key": "throttle-jitter",
+      "front": "Is `random.uniform` appropriate for adding random jitter to request delays, and for generating security tokens?",
+      "back": "Yes for jitter. No for tokens: the `random` module is not for security purposes, use the `secrets` module.",
+      "explanation": "The `random` generators are deterministic pseudo-random generators, fine for delays and simulations but predictable enough to be unsuitable for cryptographic use.",
+      "difficulty": "easy",
+      "source": "https://docs.python.org/3/library/random.html",
+      "tags": ["random", "security"]
+    },
+    {
+      "key": "blocked",
+      "front": "A scraper receives HTTP 429. What does it mean, and which response header may tell the client how long to wait?",
+      "back": "429 Too Many Requests: the client sent too many requests in a given time. The server may include `Retry-After` giving how long to wait before trying again.",
+      "explanation": "A polite client stops and backs off rather than retrying immediately. The `Retry-After` header is optional, so the client still needs its own back-off when it is absent.",
+      "difficulty": "medium",
+      "source": "https://www.rfc-editor.org/rfc/rfc6585",
+      "tags": ["http", "scraping", "rate-limiting"]
+    }
+  ]
+}

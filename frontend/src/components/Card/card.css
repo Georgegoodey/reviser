@@ -1,0 +1,18 @@
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.card-pad-none { padding: 0; }
+.card-pad-sm { padding: var(--space-3); }
+.card-pad-md { padding: var(--space-4); }
+.card-pad-lg { padding: var(--space-5); }
+
+.card-interactive { cursor: pointer; transition: border-color var(--t-fast), transform var(--t-fast); }
+.card-interactive:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+.card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.card-header-text { min-width: 0; }
+.card-subtitle { color: var(--text-muted); font-size: 0.9rem; }
+.card-actions { display: flex; gap: var(--space-2); flex-shrink: 0; }

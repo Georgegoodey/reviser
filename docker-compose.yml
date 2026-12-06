@@ -1,0 +1,27 @@
+# Postgres for Reviser (development and tests). The Python app and the React app run natively; see README.md.
+#   docker compose up -d db
+# Fixed development values: they match DEV_DATABASE_URL in backend/app/core/config.py.
+# Host port 5433, because the Lettings Finder's own database container commonly holds 5432.
+name: reviser
+
+services:
+  db:
+    image: postgres:17
+    container_name: reviser-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: reviser
+      POSTGRES_PASSWORD: reviser
+      POSTGRES_DB: reviser
+    ports:
+      - "127.0.0.1:5433:5432"   # this machine only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reviser -d reviser"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
