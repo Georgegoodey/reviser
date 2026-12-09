@@ -1,7 +1,7 @@
 .modal {
   width: min(520px, calc(100vw - 32px));
   padding: 0;
-  border: 1px solid var(--border);
+  border: var(--bw) solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);

@@ -5,7 +5,7 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import Conflict, InvalidInput, NotFound
-from app.db.models import McChoice, McQuestion, Quiz, QuizAnswer, QuizQuestion, Topic
+from app.db.models import McChoice, McQuestion, Quiz, QuizAnswer, QuizQuestion, Topic, quiz_topics
 from app.schemas import (
     AnswerDetail,
     AnswerIn,
@@ -16,6 +16,7 @@ from app.schemas import (
     QuizQuestionOut,
     QuizSummary,
     TopicOut,
+    TopicRef,
 )
 
 
@@ -27,29 +28,32 @@ def list_topics(session: Session) -> list[TopicOut]:
             func.count(McQuestion.id).filter(McQuestion.difficulty == "easy"),
             func.count(McQuestion.id).filter(McQuestion.difficulty == "medium"),
             func.count(McQuestion.id).filter(McQuestion.difficulty == "hard"),
-        ).outerjoin(McQuestion).group_by(Topic.id).order_by(Topic.title)
+        ).outerjoin(McQuestion).group_by(Topic.id).order_by(Topic.category, Topic.title)
     ).all()
-    return [TopicOut(slug=t.slug, title=t.title, description=t.description, source_project=t.source_project,
-                     total=total, easy=easy, medium=medium, hard=hard) for t, total, easy, medium, hard in rows]
+    return [TopicOut(slug=t.slug, title=t.title, category=t.category, description=t.description,
+                     source_project=t.source_project, total=total, easy=easy, medium=medium, hard=hard)
+            for t, total, easy, medium, hard in rows]
 
 
 def start_quiz(session: Session, body: QuizCreate, now: datetime) -> QuizOut:
-    """Draw `count` random questions (fewer if there are not enough) and fix them, in order, as the quiz's questions."""
-    topic = None
-    if body.topic:
-        topic = session.scalar(select(Topic).where(Topic.slug == body.topic))
-        if topic is None:
-            raise NotFound(f"No topic called '{body.topic}'")
+    """Draw `count` random questions (fewer if there are not enough) and fix them, in order, as the quiz's questions.
+
+    The questions come from the chosen topics, or from every topic when none are chosen."""
+    slugs = set(body.topics)
+    topics = list(session.scalars(select(Topic).where(Topic.slug.in_(slugs)))) if slugs else []
+    missing = slugs - {t.slug for t in topics}
+    if missing:
+        raise NotFound(f"No topic called '{sorted(missing)[0]}'")
     pick = select(McQuestion.id)
-    if topic:
-        pick = pick.where(McQuestion.topic_id == topic.id)
+    if topics:
+        pick = pick.where(McQuestion.topic_id.in_([t.id for t in topics]))
     if body.difficulty:
         pick = pick.where(McQuestion.difficulty == body.difficulty)
     ids = list(session.scalars(pick.order_by(func.random()).limit(body.count)).all())
     if not ids:
-        raise InvalidInput("No questions match that topic and difficulty")
+        raise InvalidInput("No questions match those topics and that difficulty")
 
-    quiz = Quiz(topic_id=topic.id if topic else None, difficulty=body.difficulty, started_at=now)
+    quiz = Quiz(topics=topics, difficulty=body.difficulty, started_at=now)
     quiz.questions = [QuizQuestion(question_id=qid, position=i) for i, qid in enumerate(ids)]
     session.add(quiz)
     session.flush()
@@ -61,38 +65,51 @@ def _summary_query() -> Select:
     return (
         select(
             Quiz,
-            Topic.slug,
-            Topic.title,
             func.count(func.distinct(QuizQuestion.id)).label("total"),
             func.count(QuizAnswer.quiz_question_id).label("answered"),
             func.count(QuizAnswer.quiz_question_id).filter(McChoice.is_correct).label("correct"),
         )
-        .outerjoin(Topic, Topic.id == Quiz.topic_id)
         .join(QuizQuestion, QuizQuestion.quiz_id == Quiz.id)
         .outerjoin(QuizAnswer, QuizAnswer.quiz_question_id == QuizQuestion.id)
         .outerjoin(McChoice, (McChoice.id == QuizAnswer.choice_id) & (McChoice.question_id == QuizAnswer.question_id))
-        .group_by(Quiz.id, Topic.slug, Topic.title)
+        .group_by(Quiz.id)
     )
 
 
-def _to_summary(row) -> QuizSummary:
-    quiz, slug, title, total, answered, correct = row
-    return QuizSummary(id=quiz.id, topic_slug=slug, topic_title=title, difficulty=quiz.difficulty,
-                       started_at=quiz.started_at, finished_at=quiz.finished_at, total=total, answered=answered,
-                       correct=correct)
+def _topics_by_quiz(session: Session, quiz_ids: list[int]) -> dict[int, list[TopicRef]]:
+    """The topics each quiz drew from, in the order the topic list shows them (category, then title).
+
+    A quiz that drew from every topic has none."""
+    rows = session.execute(
+        select(quiz_topics.c.quiz_id, Topic.slug, Topic.title)
+        .join(Topic, Topic.id == quiz_topics.c.topic_id)
+        .where(quiz_topics.c.quiz_id.in_(quiz_ids))
+        .order_by(Topic.category, Topic.title)
+    ).all()
+    by_quiz: dict[int, list[TopicRef]] = {qid: [] for qid in quiz_ids}
+    for quiz_id, slug, title in rows:
+        by_quiz[quiz_id].append(TopicRef(slug=slug, title=title))
+    return by_quiz
+
+
+def _to_summaries(session: Session, rows) -> list[QuizSummary]:
+    topics = _topics_by_quiz(session, [quiz.id for quiz, *_ in rows])
+    return [QuizSummary(id=quiz.id, topics=topics[quiz.id], difficulty=quiz.difficulty, started_at=quiz.started_at,
+                        finished_at=quiz.finished_at, total=total, answered=answered, correct=correct)
+            for quiz, total, answered, correct in rows]
 
 
 def list_quizzes(session: Session, limit: int = 50) -> list[QuizSummary]:
     """Past quizzes, newest first."""
     rows = session.execute(_summary_query().order_by(Quiz.started_at.desc(), Quiz.id.desc()).limit(limit)).all()
-    return [_to_summary(r) for r in rows]
+    return _to_summaries(session, rows)
 
 
 def get_summary(session: Session, quiz_id: int) -> QuizSummary:
-    row = session.execute(_summary_query().where(Quiz.id == quiz_id)).one_or_none()
-    if row is None:
+    rows = session.execute(_summary_query().where(Quiz.id == quiz_id)).all()
+    if not rows:
         raise NotFound("No such quiz")
-    return _to_summary(row)
+    return _to_summaries(session, rows)[0]
 
 
 def _detail(question: McQuestion, picked_choice_id: int) -> AnswerDetail:

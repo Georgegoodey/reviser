@@ -1,6 +1,6 @@
 """Request and response bodies."""
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -74,6 +74,7 @@ class ReviewOut(BaseModel):
 class TopicOut(BaseModel):
     slug: str
     title: str
+    category: str       # the heading it is listed under
     description: str
     source_project: str | None
     total: int
@@ -108,15 +109,20 @@ class QuizQuestionOut(BaseModel):
 
 
 class QuizCreate(BaseModel):
-    topic: str | None = Field(default=None, pattern=SLUG)     # a topic slug; None draws from every topic
+    # topic slugs; an empty list draws from every topic
+    topics: list[Annotated[str, Field(pattern=SLUG)]] = Field(default_factory=list, max_length=100)
     difficulty: Difficulty | None = None
     count: int = Field(default=10, ge=1, le=50)
 
 
+class TopicRef(BaseModel):
+    slug: str
+    title: str
+
+
 class QuizSummary(BaseModel):
     id: int
-    topic_slug: str | None
-    topic_title: str | None
+    topics: list[TopicRef]      # empty means the quiz drew from every topic
     difficulty: Difficulty | None
     started_at: datetime
     finished_at: datetime | None

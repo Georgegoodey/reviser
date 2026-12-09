@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Async, Badge, Button, Card, DataTable, Field, Note, Page, Row, Select, Stack, Tabs, type Column, type Option } from "@/components";
-import { plural, type Difficulty, type QuizSummary } from "@/lib";
+import { Async, Badge, Button, Card, CheckboxTree, DataTable, Field, Note, Page, Row, Select, Stack, Tabs, type CheckGroup, type Column, type Option } from "@/components";
+import { plural, type Difficulty, type QuizSummary, type Topic, type TopicRef } from "@/lib";
 import { useQuizHistory, useStartQuiz, useTopics } from "./hooks";
 import "./quiz.css";
 
@@ -30,25 +30,42 @@ export function QuizPage() {
   );
 }
 
+/** Topics under their category headings, in the order the API lists them. The heading already says "Python", so a title's own "Python: " prefix is dropped. */
+function groupTopics(topics: Topic[]): CheckGroup<string>[] {
+  const groups = new Map<string, CheckGroup<string>>();
+  for (const t of topics) {
+    const group = groups.get(t.category) ?? { label: t.category, options: [] };
+    const prefix = `${t.category}: `;
+    const title = t.title.startsWith(prefix) ? t.title.slice(prefix.length) : t.title;
+    group.options.push({ value: t.slug, label: title.charAt(0).toUpperCase() + title.slice(1), detail: String(t.total) });
+    groups.set(t.category, group);
+  }
+  return [...groups.values()];
+}
+
 function StartQuiz() {
   const navigate = useNavigate();
   const topics = useTopics();
   const start = useStartQuiz();
-  const [topic, setTopic] = useState("all");
+  const [selected, setSelected] = useState<string[]>([]);      // none selected means every topic
   const [difficulty, setDifficulty] = useState<Difficulty | "any">("any");
   const [count, setCount] = useState("10");
 
-  const options: Option<string>[] = [
-    { value: "all", label: `All topics (${topics.data?.reduce((n, t) => n + t.total, 0) ?? 0} questions)` },
-    ...(topics.data ?? []).map((t) => ({ value: t.slug, label: `${t.title} (${t.total})` })),
-  ];
-  const chosen = topics.data?.find((t) => t.slug === topic);
+  const all = topics.data ?? [];
+  const groups = groupTopics(all);
+  const available = selected.length ? all.filter((t) => selected.includes(t.slug)) : all;
+  const summary = selected.length
+    ? `${plural(selected.length, "topic")} selected, ${plural(available.reduce((n, t) => n + t.total, 0), "question")}`
+    : `No topics selected: questions come from all ${all.length} topics (${available.reduce((n, t) => n + t.total, 0)} questions)`;
 
   return (
     <Async loading={topics.isLoading} error={topics.error}>
       <Card padding="lg">
         <Stack gap={4}>
-          <Field label="Topic" hint={chosen?.description}>{(p) => <Select {...p} value={topic} options={options} onChange={setTopic} />}</Field>
+          <Stack gap={2}>
+            <CheckboxTree label="Topics" showLabel value={selected} groups={groups} onChange={setSelected} />
+            <p className="field-note" aria-live="polite">{summary}</p>
+          </Stack>
           <Row wrap>
             <Field label="Difficulty">{(p) => <Select {...p} value={difficulty} options={DIFFICULTIES} onChange={setDifficulty} />}</Field>
             <Field label="Length">{(p) => <Select {...p} value={count} options={COUNTS} onChange={setCount} />}</Field>
@@ -60,7 +77,7 @@ function StartQuiz() {
               loading={start.isPending}
               onClick={() =>
                 start.mutate(
-                  { topic: topic === "all" ? undefined : topic, difficulty: difficulty === "any" ? undefined : difficulty, count: Number(count) },
+                  { topics: selected, difficulty: difficulty === "any" ? undefined : difficulty, count: Number(count) },
                   { onSuccess: (quiz) => navigate(`/quiz/${quiz.id}`) },
                 )
               }
@@ -75,12 +92,20 @@ function StartQuiz() {
   );
 }
 
+/** The topics of one quiz: all of them when there are many, the first two and a count when there are more than that. */
+function TopicsCell({ topics }: { topics: TopicRef[] }) {
+  if (topics.length === 0) return <>All topics</>;
+  const titles = topics.map((t) => t.title);
+  if (titles.length <= 2) return <>{titles.join(", ")}</>;
+  return <span title={titles.join("\n")}>{titles.slice(0, 2).join(", ")} +{titles.length - 2} more</span>;
+}
+
 function History() {
   const navigate = useNavigate();
   const history = useQuizHistory();
   const columns: Column<QuizSummary>[] = [
     { key: "when", header: "Started", width: "180px", render: (q) => new Date(q.started_at).toLocaleString() },
-    { key: "topic", header: "Topic", render: (q) => q.topic_title ?? "All topics" },
+    { key: "topics", header: "Topics", render: (q) => <TopicsCell topics={q.topics} /> },
     { key: "difficulty", header: "Difficulty", width: "110px", render: (q) => q.difficulty ?? "any" },
     {
       key: "score",

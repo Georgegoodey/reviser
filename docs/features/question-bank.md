@@ -4,13 +4,14 @@ Two kinds of material, stored differently because they behave differently.
 
 ## Multiple choice: SQL rows
 
-About 380 questions in 15 topics, as plain SQL in `backend/migrations/seed/NN_topic.sql`. Alembic data migrations run the files, each in one transaction:
+About 410 questions in 16 topics, as plain SQL in `backend/migrations/seed/NN_topic.sql`. Alembic data migrations run the files, each in one transaction:
 
 | Migration | Files | Topics |
 | --- | --- | --- |
 | `0002_seed_questions` | 01 to 10 | Docker Compose, Docker testing and CI, Python (settings and typing, async, psycopg, FastAPI, pytest, data modelling, logging and HTTP), Alembic and SQL safety |
 | `0003_seed_dotnet_agentic_ai_questions` | 11, 12, 13, 15 | .NET C# and runtime, ASP.NET Core and EF Core practices, agentic development, AI and LLM application practices |
 | `0004_seed_mcp_questions` | 14 | Model Context Protocol, written against spec revision 2026-07-28 |
+| `0007_seed_agentic_tooling_questions` | 16 | Agentic tooling: designing tools, building and testing MCP servers, Agent SDK and Claude Code extension points, tool evals, OpenTelemetry tracing, safe tool implementation |
 
 Each file inserts one topic and then, per question, one `WITH q AS (INSERT INTO mc_questions ... RETURNING id) INSERT INTO mc_choices ...` statement with four choices and exactly one correct. Text is dollar-quoted (`$$ ... $$`) so apostrophes and backticks need no escaping.
 
@@ -24,7 +25,7 @@ Rules every question follows:
 
 `backend/tests/test_question_bank.py` checks the loaded bank: at least 200 questions, four choices and one correct each, an https source and an explanation, all three difficulties in every topic, correct answers spread over all positions, and no repeated question.
 
-To add questions later, add a new seed file and a new migration that runs it (do not edit an applied migration's files), then run `alembic upgrade head`.
+To add questions later, add a new seed file and a new migration that runs it (do not edit an applied migration's files), then run `alembic upgrade head`. A new topic's `INSERT INTO topics` names its `category` (the heading the quiz page lists it under, for example `Python` or `AI and agents`); topics left without one show under "Other", and a test fails until each has a real category. Migration `0006_topic_category` set the category of the first fifteen; `16_agentic_tooling.sql` names its own (`AI and agents`).
 
 ## Flashcards: content files
 

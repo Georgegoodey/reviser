@@ -1,4 +1,4 @@
-.tabs { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tabs { display: flex; gap: var(--space-1); border-bottom: var(--bw) solid var(--border); overflow-x: auto; }
 .tab { border: 0; background: transparent; padding: 8px 14px; cursor: pointer; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .tab:hover { color: var(--text); }
 .tab-on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }

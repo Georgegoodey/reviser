@@ -55,6 +55,8 @@ export interface ReviewResult {
 export interface Topic {
   slug: string;
   title: string;
+  /** The heading the topic is listed under. */
+  category: string;
   description: string;
   source_project: string | null;
   total: number;
@@ -87,10 +89,15 @@ export interface QuizQuestion {
   answer: AnswerDetail | null;
 }
 
+export interface TopicRef {
+  slug: string;
+  title: string;
+}
+
 export interface QuizSummary {
   id: number;
-  topic_slug: string | null;
-  topic_title: string | null;
+  /** The topics the quiz drew from; empty means every topic. */
+  topics: TopicRef[];
   difficulty: Difficulty | null;
   started_at: string;
   finished_at: string | null;
@@ -104,7 +111,8 @@ export interface Quiz extends QuizSummary {
 }
 
 export interface QuizRequest {
-  topic?: string;
+  /** Topic slugs; leave empty for every topic. */
+  topics: string[];
   difficulty?: Difficulty;
   count: number;
 }

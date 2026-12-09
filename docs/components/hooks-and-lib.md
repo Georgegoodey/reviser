@@ -26,4 +26,4 @@ Code: `frontend/src/hooks/`, `frontend/src/lib/`.
 
 ## Theme tokens (`styles/tokens.css`)
 
-Colours (`--bg`, `--surface`, `--surface-2`, `--border`, `--text`, `--text-muted`, `--accent`, `--ok`, `--warn`, `--danger`, `--info`, each with a `-soft` variant where useful), spacing (`--space-1` to `--space-6`), radius and fonts. There is a block for `[data-theme="light"]` and one for `[data-theme="dark"]`; components use the names only. To restyle the app, change the values here.
+Colours (`--bg`, `--surface`, `--surface-2`, `--border`, `--text`, `--text-muted`, `--accent`, `--ok`, `--warn`, `--danger`, `--info`, each with a `-soft` variant where useful), spacing (`--space-1` to `--space-6`), border width (`--bw`, 2px: every outline in the app uses it, so one value thickens or thins them all), radius and fonts. There is a block for `[data-theme="light"]` ("Paper and espresso": near-white paper, dark-brown ink and borders, an espresso accent) and one for `[data-theme="dark"]` ("Espresso": coffee-brown greys, a light-brown border and a cream accent); components use the names only. To restyle the app, change the values here.

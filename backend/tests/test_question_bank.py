@@ -32,7 +32,7 @@ def test_difficulties_are_mixed_in_every_topic(db: Database):
     for slug, difficulty, n in _rows(db, """SELECT t.slug, q.difficulty, count(*) FROM mc_questions q
                                             JOIN topics t ON t.id = q.topic_id GROUP BY 1, 2"""):
         per_topic.setdefault(slug, Counter())[difficulty] = n
-    assert len(per_topic) >= 15
+    assert len(per_topic) >= 16
     for slug, counts in per_topic.items():
         assert sum(counts.values()) >= 20, slug
         assert set(counts) == {"easy", "medium", "hard"}, slug
@@ -43,6 +43,10 @@ def test_correct_answers_are_spread_over_all_positions(db: Database):
     total = sum(counts.values())
     assert set(counts) == {0, 1, 2, 3}
     assert all(0.15 < n / total < 0.35 for n in counts.values()), counts
+
+
+def test_every_topic_has_a_real_category(db: Database):
+    assert _rows(db, "SELECT slug FROM topics WHERE category IN ('', 'Other')") == []
 
 
 def test_no_question_is_asked_twice(db: Database):

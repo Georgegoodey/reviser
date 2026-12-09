@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Column,
     DateTime,
     Float,
     ForeignKey,
@@ -23,6 +24,7 @@ from sqlalchemy import (
     Integer,
     MetaData,
     String,
+    Table,
     Text,
     UniqueConstraint,
     text,
@@ -132,6 +134,7 @@ class Topic(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     slug: Mapped[str] = mapped_column(String(80), unique=True)
     title: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(80), default="Other", server_default="Other")   # the group it is listed under
     description: Mapped[str] = mapped_column(Text, default="", server_default="")
     source_project: Mapped[str | None] = mapped_column(String(200), default=None)
     created_at: Mapped[datetime] = mapped_column(TZ, default=utcnow, server_default=NOW)
@@ -185,19 +188,26 @@ class McChoice(Base):
 
 # ── quiz history ─────────────────────────────────────────────────────────────────────────────────────────────
 
+quiz_topics = Table(
+    "quiz_topics",
+    Base.metadata,
+    Column("quiz_id", ForeignKey("quizzes.id", ondelete="CASCADE"), primary_key=True),
+    Column("topic_id", ForeignKey("topics.id", ondelete="RESTRICT"), primary_key=True, index=True),
+)
+
+
 class Quiz(Base):
-    """One sitting: a set of questions drawn from a topic (or all topics)."""
+    """One sitting: a set of questions drawn from one or more topics. No `quiz_topics` rows means every topic."""
 
     __tablename__ = "quizzes"
     __table_args__ = (CheckConstraint(f"difficulty IS NULL OR {DIFFICULTY_SQL}", name="difficulty"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    topic_id: Mapped[int | None] = mapped_column(ForeignKey("topics.id", ondelete="RESTRICT"), default=None, index=True)
     difficulty: Mapped[str | None] = mapped_column(String(10), default=None)   # None means any difficulty
     started_at: Mapped[datetime] = mapped_column(TZ, default=utcnow, server_default=NOW, index=True)
     finished_at: Mapped[datetime | None] = mapped_column(TZ, default=None)
 
-    topic: Mapped[Topic | None] = relationship()
+    topics: Mapped[list[Topic]] = relationship(secondary=quiz_topics, order_by=(Topic.category, Topic.title))
     questions: Mapped[list["QuizQuestion"]] = relationship(back_populates="quiz", cascade="all, delete-orphan",
                                                            passive_deletes=True, order_by="QuizQuestion.position")
 

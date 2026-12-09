@@ -24,7 +24,7 @@ from app.main import create_app
 NOW = datetime(2030, 1, 1, 12, 0, tzinfo=UTC)
 TEST_DATABASE = "reviser_test"
 # Everything the app writes while running. Topics, questions and choices are the shipped question bank and stay.
-USER_TABLES = "flashcard_reviews, flashcards, decks, quiz_answers, quiz_questions, quizzes"
+USER_TABLES = "flashcard_reviews, flashcards, decks, quiz_answers, quiz_questions, quiz_topics, quizzes"
 
 
 @pytest.fixture(scope="session")

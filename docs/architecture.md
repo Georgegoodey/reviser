@@ -25,7 +25,7 @@ Outside `app/`: `migrations/` (Alembic: `versions/`, and `seed/` with the questi
 
 Flashcards: `decks` → `flashcards` → `flashcard_reviews`. A flashcard holds its wording, `difficulty`, `source` and its schedule (`ease`, `interval_days`, `repetitions`, `lapses`, `due_at`, `last_reviewed_at`). `key` is a stable id inside a deck that content files match on; flashcards made in the app have none.
 
-Multiple choice: `topics` → `mc_questions` → `mc_choices`. Quizzes: `quizzes` → `quiz_questions` (the fixed set and order) → `quiz_answers` (exists only once answered). See [quiz](features/quiz.md) for the constraints the database enforces.
+Multiple choice: `topics` → `mc_questions` → `mc_choices`. Quizzes: `quizzes` → `quiz_questions` (the fixed set and order) → `quiz_answers` (exists only once answered), with `quiz_topics` linking a quiz to the topics it drew from. See [quiz](features/quiz.md) for the constraints the database enforces.
 
 The schedule is on the flashcard because there is one user. If this becomes multi-user, move it to a `flashcard_state(user_id, flashcard_id)` table.
 

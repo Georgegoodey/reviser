@@ -2,52 +2,55 @@
    Theme = data-theme="light" | "dark" on <html> (see hooks/useTheme.ts). */
 :root,
 [data-theme="light"] {
+  /* Paper and espresso: near-white paper, dark-brown ink and borders, an espresso accent. */
   color-scheme: light;
-  --bg: #f6f7fb;
+  --bg: #faf7f1;
   --surface: #ffffff;
-  --surface-2: #eef0f6;
-  --border: #d9dce6;
-  --text: #1b1d2a;
-  --text-muted: #5b6075;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: #e8e7fd;
-  --on-accent: #ffffff;
-  --ok: #178a4c;
-  --ok-soft: #ddf4e7;
-  --warn: #a15c00;
-  --warn-soft: #fdeccd;
-  --danger: #c62a2f;
-  --danger-soft: #fbe3e2;
-  --info: #1d6fb8;
-  --info-soft: #dcecfa;
-  --shadow: 0 1px 2px rgb(20 22 40 / 8%), 0 4px 12px rgb(20 22 40 / 6%);
+  --surface-2: #f1ebe0;
+  --border: #4a3b2c;
+  --text: #241b12;
+  --text-muted: #65564a;
+  --accent: #4a3022;
+  --accent-hover: #2f1d12;
+  --accent-soft: #ece1d0;
+  --on-accent: #fff4e0;
+  --ok: #27703a;
+  --ok-soft: #dcefd5;
+  --warn: #855600;
+  --warn-soft: #f6e2b0;
+  --danger: #a62f25;
+  --danger-soft: #f6d6d0;
+  --info: #1d5f8f;
+  --info-soft: #dde9f3;
+  --shadow: 0 1px 2px rgb(36 27 18 / 10%), 0 4px 12px rgb(36 27 18 / 8%);
 }
 
 [data-theme="dark"] {
+  /* Espresso: coffee-brown greys with a cream accent. The border is a light brown so outlines stay visible. */
   color-scheme: dark;
-  --bg: #12131c;
-  --surface: #1b1d2b;
-  --surface-2: #252840;
-  --border: #363a57;
-  --text: #eceefa;
-  --text-muted: #a1a6c4;
-  --accent: #8b85ff;
-  --accent-hover: #a29dff;
-  --accent-soft: #2c2a5c;
-  --on-accent: #12131c;
-  --ok: #5fd08e;
-  --ok-soft: #173a29;
-  --warn: #f0b45a;
-  --warn-soft: #3f2e11;
-  --danger: #ff8f8c;
-  --danger-soft: #431a1d;
-  --info: #7bb8f0;
-  --info-soft: #172f48;
+  --bg: #17120e;
+  --surface: #231c16;
+  --surface-2: #2e251d;
+  --border: #7a6853;
+  --text: #f3e9dc;
+  --text-muted: #bfae9a;
+  --accent: #f2d6a2;
+  --accent-hover: #ffe6bb;
+  --accent-soft: #4a3a22;
+  --on-accent: #1c1307;
+  --ok: #9bd18b;
+  --ok-soft: #1f3219;
+  --warn: #e6b655;
+  --warn-soft: #3a2c10;
+  --danger: #ee8a78;
+  --danger-soft: #411f1a;
+  --info: #8ab4d6;
+  --info-soft: #1b2c3a;
   --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 12px rgb(0 0 0 / 30%);
 }
 
 :root {
+  --bw: 2px;     /* border width: every outline in the app */
   --radius: 10px;
   --radius-sm: 6px;
   --space-1: 4px;

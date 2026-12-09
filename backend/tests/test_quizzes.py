@@ -1,5 +1,9 @@
+from itertools import groupby
+
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 
 from app.db.database import Database
 
@@ -19,11 +23,14 @@ def test_topics_are_listed_with_counts(client: TestClient):
     topics = client.get("/api/topics").json()
     assert len(topics) >= 10
     assert all(t["total"] == t["easy"] + t["medium"] + t["hard"] > 0 for t in topics)
+    assert all(t["category"] for t in topics)
+    headings = [category for category, _ in groupby(t["category"] for t in topics)]
+    assert len(headings) == len(set(headings))      # the topics of one category are listed together
 
 
 def test_start_quiz_hides_the_answers(client: TestClient):
     topic = client.get("/api/topics").json()[0]["slug"]
-    quiz = client.post("/api/quizzes", json={"topic": topic, "count": 5}).json()
+    quiz = client.post("/api/quizzes", json={"topics": [topic], "count": 5}).json()
     assert quiz["total"] == 5 and quiz["answered"] == 0 and quiz["finished_at"] is None
     assert [q["position"] for q in quiz["questions"]] == [0, 1, 2, 3, 4]
     for q in quiz["questions"]:
@@ -79,8 +86,55 @@ def test_a_question_outside_the_quiz_is_404(client: TestClient):
     assert res.status_code == 404
 
 
+def question_topic_slugs(db: Database, quiz: dict) -> set[str]:
+    with db.engine.connect() as conn:
+        rows = conn.execute(text("""SELECT DISTINCT t.slug FROM mc_questions q JOIN topics t ON t.id = q.topic_id
+                                    WHERE q.id = ANY(:ids)"""), {"ids": [q["question_id"] for q in quiz["questions"]]})
+        return {slug for (slug,) in rows}
+
+
+def test_a_quiz_can_draw_from_several_topics(client: TestClient, db: Database):
+    topics = client.get("/api/topics").json()
+    chosen = [topics[0], topics[1]]
+    quiz = client.post("/api/quizzes", json={"topics": [t["slug"] for t in chosen], "count": 50}).json()
+
+    assert question_topic_slugs(db, quiz) == {t["slug"] for t in chosen}
+    assert {t["slug"] for t in quiz["topics"]} == {t["slug"] for t in chosen}
+    assert [t["slug"] for t in quiz["topics"]] == [t["slug"] for t in chosen]      # in title order, as /api/topics lists them
+    assert quiz["total"] == min(50, sum(t["total"] for t in chosen))
+
+    history = client.get("/api/quizzes").json()
+    assert [t["slug"] for t in history[0]["topics"]] == [t["slug"] for t in quiz["topics"]]
+
+
+def test_no_topics_means_every_topic(client: TestClient, db: Database):
+    quiz = client.post("/api/quizzes", json={"count": 50}).json()
+    assert quiz["topics"] == []
+    assert len(question_topic_slugs(db, quiz)) > 1
+
+
+def test_a_repeated_topic_is_counted_once(client: TestClient):
+    slug = client.get("/api/topics").json()[0]["slug"]
+    quiz = client.post("/api/quizzes", json={"topics": [slug, slug], "count": 3}).json()
+    assert [t["slug"] for t in quiz["topics"]] == [slug]
+
+
+def test_an_unknown_topic_among_known_ones_is_refused(client: TestClient):
+    slug = client.get("/api/topics").json()[0]["slug"]
+    res = client.post("/api/quizzes", json={"topics": [slug, "no-such-topic"]})
+    assert res.status_code == 404 and "no-such-topic" in res.json()["detail"]
+    assert client.get("/api/quizzes").json() == []      # nothing was started
+
+
+def test_a_topic_used_by_a_quiz_cannot_be_deleted(client: TestClient, db: Database):
+    slug = client.get("/api/topics").json()[0]["slug"]
+    client.post("/api/quizzes", json={"topics": [slug], "count": 1})
+    with db.engine.connect() as conn, pytest.raises(IntegrityError):
+        conn.execute(text("DELETE FROM topics WHERE slug = :s"), {"s": slug})
+
+
 def test_unknown_topic_and_unknown_quiz(client: TestClient):
-    assert client.post("/api/quizzes", json={"topic": "no-such-topic"}).status_code == 404
+    assert client.post("/api/quizzes", json={"topics": ["no-such-topic"]}).status_code == 404
     assert client.get("/api/quizzes/999999").status_code == 404
 
 
