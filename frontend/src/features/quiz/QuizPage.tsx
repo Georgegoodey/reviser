@@ -18,7 +18,7 @@ export function QuizPage() {
   const [tab, setTab] = useState<Tab>("take");
   const history = useQuizHistory();
   return (
-    <Page title="Quiz" subtitle="Multiple choice questions on Python and Docker practice, each with a source you can check.">
+    <Page title="Quiz" subtitle="Multiple choice questions on Python, Docker, .NET, agents, MCP and AI practice, each with a source you can check.">
       <Tabs
         label="Quiz sections"
         value={tab}

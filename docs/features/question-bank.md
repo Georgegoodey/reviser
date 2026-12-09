@@ -4,11 +4,20 @@ Two kinds of material, stored differently because they behave differently.
 
 ## Multiple choice: SQL rows
 
-About 260 questions in 10 topics, as plain SQL in `backend/migrations/seed/NN_topic.sql`. Alembic migration `0002_seed_questions` runs the files, in order, in one transaction. Each file inserts one topic and then, per question, one `WITH q AS (INSERT INTO mc_questions ... RETURNING id) INSERT INTO mc_choices ...` statement with four choices and exactly one correct. Text is dollar-quoted (`$$ ... $$`) so apostrophes and backticks need no escaping.
+About 380 questions in 15 topics, as plain SQL in `backend/migrations/seed/NN_topic.sql`. Alembic data migrations run the files, each in one transaction:
+
+| Migration | Files | Topics |
+| --- | --- | --- |
+| `0002_seed_questions` | 01 to 10 | Docker Compose, Docker testing and CI, Python (settings and typing, async, psycopg, FastAPI, pytest, data modelling, logging and HTTP), Alembic and SQL safety |
+| `0003_seed_dotnet_agentic_ai_questions` | 11, 12, 13, 15 | .NET C# and runtime, ASP.NET Core and EF Core practices, agentic development, AI and LLM application practices |
+| `0004_seed_mcp_questions` | 14 | Model Context Protocol, written against spec revision 2026-07-28 |
+
+Each file inserts one topic and then, per question, one `WITH q AS (INSERT INTO mc_questions ... RETURNING id) INSERT INTO mc_choices ...` statement with four choices and exactly one correct. Text is dollar-quoted (`$$ ... $$`) so apostrophes and backticks need no escaping.
 
 Rules every question follows:
 
-- It teaches a **general Python or Docker principle**, not one project's code or constants.
+- It teaches a **general principle or practice** of its subject (Python, Docker, .NET, agents, MCP, LLM applications), not one project's code or constants.
+- Fast-moving subjects test durable principles the source states explicitly, not model names, prices or limits. Where an answer depends on a version, the question names it (for MCP, "spec version 2026-07-28"), and the source URL points at that dated version.
 - It has one **source** URL (official documentation where one exists) that was opened and read to confirm the answer and that the other three choices are wrong.
 - Four choices, one correct, the correct position spread evenly over 0 to 3.
 - A mix of easy, medium and hard, with an explanation of why.
@@ -37,3 +46,5 @@ JSON in `backend/app/content/<project>/<deck>.json`, one file per deck:
 ## Checking sources
 
 Authors are asked to open every source; independent checkers then re-open each source and judge the answer. A source that only implies an answer, or is not an official page, should be replaced or the question dropped.
+
+The .NET, agentic, MCP and AI files were each checked this way by a second agent that fetched every page itself. Their verdicts: 25 of 25 passed for .NET C#; 23 of 25 for ASP.NET (two sources replaced), 23 of 25 for agentic development and 22 of 25 for AI/LLM (the failures were wording or source fixes, applied); 24 of 25 for MCP (one distractor rewritten). Questions that describe current product or spec behaviour will go stale: the MCP topic is the most exposed, and the `new-in-2026-07-28` tag marks its questions about what changed in that revision.

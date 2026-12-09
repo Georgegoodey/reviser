@@ -32,7 +32,7 @@ def test_difficulties_are_mixed_in_every_topic(db: Database):
     for slug, difficulty, n in _rows(db, """SELECT t.slug, q.difficulty, count(*) FROM mc_questions q
                                             JOIN topics t ON t.id = q.topic_id GROUP BY 1, 2"""):
         per_topic.setdefault(slug, Counter())[difficulty] = n
-    assert len(per_topic) >= 10
+    assert len(per_topic) >= 15
     for slug, counts in per_topic.items():
         assert sum(counts.values()) >= 20, slug
         assert set(counts) == {"easy", "medium", "hard"}, slug
