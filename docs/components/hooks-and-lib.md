@@ -21,6 +21,7 @@ Code: `frontend/src/hooks/`, `frontend/src/lib/`.
 | `cx(...)` | Joins class names, skipping falsy values: `cx("a", on && "b")` |
 | `formatDue(iso)` | "due now", "later today", "tomorrow", "in 5 days", or a date |
 | `plural(n, one, many?)` | `plural(2, "card")` gives "2 cards" |
+| `topicLabel(title, category)` | A topic title without its category prefix, capitalised: for places that already show the category |
 | `storage.get / set` | localStorage that never throws (private mode, quota) |
 | `types.ts` | The API's shapes: `Card`, `Deck`, `Stats`, `Grade` and so on. Keep in step with `backend/app/schemas.py` |
 

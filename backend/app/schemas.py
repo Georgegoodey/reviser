@@ -166,3 +166,39 @@ class StatsOut(BaseModel):
     quizzes_taken: int
     questions_answered: int
     quiz_accuracy_percent: int | None    # None until a question has been answered
+
+
+class DifficultyTally(BaseModel):
+    answered: int
+    wrong: int
+
+
+class TopicFailures(BaseModel):
+    slug: str
+    title: str
+    category: str
+    answered: int
+    wrong: int
+    failure_percent: int | None                          # None until a question of the topic has been answered
+    by_difficulty: dict[Difficulty, DifficultyTally]     # always has all three keys
+
+
+class QuestionFailure(BaseModel):
+    question_id: int
+    topic_slug: str
+    topic_title: str
+    difficulty: Difficulty
+    front: str
+    source: str
+    answered: int
+    wrong: int
+    failure_percent: int
+    most_picked_wrong: str | None        # the wrong choice chosen most often, so the usual mistake is visible
+    most_picked_wrong_times: int
+
+
+class FailuresOut(BaseModel):
+    answered: int
+    wrong: int
+    topics: list[TopicFailures]          # every topic, so untried ones can be shown too
+    questions: list[QuestionFailure]     # the most missed first; only questions missed at least once

@@ -5,6 +5,7 @@ export const keys = {
   allFlashcards: ["flashcards"] as const,
   queue: (deck?: string) => ["queue", deck ?? "all"] as const,
   stats: ["stats"] as const,
+  failures: ["stats", "failures"] as const,      // under `stats`, so an answered question refreshes it too
   topics: ["topics"] as const,
   quizzes: ["quizzes"] as const,
   quiz: (id: number) => ["quizzes", id] as const,

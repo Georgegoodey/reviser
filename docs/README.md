@@ -16,6 +16,7 @@ Write a doc for every major feature or component you add, in the matching folder
 | [Decks](features/decks.md) | Listing, creating and browsing decks and flashcards |
 | [Study](features/study.md) | The flashcard session: reveal, grade, keyboard shortcuts |
 | [Quiz](features/quiz.md) | Multiple choice: topics, taking a quiz, results, history |
+| [Insights](features/insights.md) | Which topics, difficulties and questions are answered wrongly, as charts |
 | [Spaced repetition](features/spaced-repetition.md) | How a flashcard's next review time is worked out |
 | [Question bank](features/question-bank.md) | The SQL question rows, the flashcard files, and how sources are checked |
 

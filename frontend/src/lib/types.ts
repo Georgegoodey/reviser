@@ -145,3 +145,42 @@ export interface Stats {
   /** null until a question has been answered. */
   quiz_accuracy_percent: number | null;
 }
+
+export interface DifficultyTally {
+  answered: number;
+  wrong: number;
+}
+
+export interface TopicFailures {
+  slug: string;
+  title: string;
+  category: string;
+  answered: number;
+  wrong: number;
+  /** null until a question of the topic has been answered. */
+  failure_percent: number | null;
+  by_difficulty: Record<Difficulty, DifficultyTally>;
+}
+
+export interface QuestionFailure {
+  question_id: number;
+  topic_slug: string;
+  topic_title: string;
+  difficulty: Difficulty;
+  front: string;
+  source: string;
+  answered: number;
+  wrong: number;
+  failure_percent: number;
+  /** The wrong choice picked most often, so the usual mistake is visible. */
+  most_picked_wrong: string | null;
+  most_picked_wrong_times: number;
+}
+
+export interface Failures {
+  answered: number;
+  wrong: number;
+  topics: TopicFailures[];
+  questions: QuestionFailure[];
+}
+
