@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Async, Badge, Button, Card, CheckboxTree, DataTable, Field, Note, Page, Row, Select, Stack, Tabs, type CheckGroup, type Column, type Option } from "@/components";
-import { plural, type Difficulty, type QuizSummary, type Topic, type TopicRef } from "@/lib";
+import { plural, topicLabel, type Difficulty, type QuizSummary, type Topic, type TopicRef } from "@/lib";
 import { useQuizHistory, useStartQuiz, useTopics } from "./hooks";
 import "./quiz.css";
 
@@ -35,9 +35,7 @@ function groupTopics(topics: Topic[]): CheckGroup<string>[] {
   const groups = new Map<string, CheckGroup<string>>();
   for (const t of topics) {
     const group = groups.get(t.category) ?? { label: t.category, options: [] };
-    const prefix = `${t.category}: `;
-    const title = t.title.startsWith(prefix) ? t.title.slice(prefix.length) : t.title;
-    group.options.push({ value: t.slug, label: title.charAt(0).toUpperCase() + title.slice(1), detail: String(t.total) });
+    group.options.push({ value: t.slug, label: topicLabel(t.title, t.category), detail: String(t.total) });
     groups.set(t.category, group);
   }
   return [...groups.values()];

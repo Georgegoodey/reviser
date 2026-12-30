@@ -8,6 +8,7 @@ const NAV = [
   { to: "/decks", label: "Decks", end: false },
   { to: "/study", label: "Study", end: false },
   { to: "/quiz", label: "Quiz", end: false },
+  { to: "/insights", label: "Insights", end: false },
 ];
 
 export function Header() {
