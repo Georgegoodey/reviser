@@ -5,3 +5,4 @@ export { MOBILE_QUERY, useMediaQuery } from "./useMediaQuery";
 export { useStoredState } from "./useStoredState";
 export { useTheme } from "./useTheme";
 export type { Theme } from "./useTheme";
+export { useFailures, useStats } from "./useStats";

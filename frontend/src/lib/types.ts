@@ -55,8 +55,8 @@ export interface ReviewResult {
 export interface Topic {
   slug: string;
   title: string;
-  /** The heading the topic is listed under. */
-  category: string;
+  /** The headings it is listed under, outside in: ["Programming", "Python"]. */
+  path: string[];
   description: string;
   source_project: string | null;
   total: number;
@@ -154,7 +154,7 @@ export interface DifficultyTally {
 export interface TopicFailures {
   slug: string;
   title: string;
-  category: string;
+  path: string[];
   answered: number;
   wrong: number;
   /** null until a question of the topic has been answered. */

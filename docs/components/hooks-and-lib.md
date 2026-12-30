@@ -7,6 +7,7 @@ Code: `frontend/src/hooks/`, `frontend/src/lib/`.
 | Hook | Does |
 |---|---|
 | `useStoredState(key, fallback, isValid)` | `useState` that survives reloads in localStorage. The saved string is used only if the `isValid` type guard accepts it; otherwise `fallback()` is used. The guard also narrows the type |
+| `useStats()`, `useFailures()` | The headline numbers and the failure report, shared by Test, Study and Insights so they load once |
 | `useTheme()` | Returns `{ theme, toggle }`. The choice is remembered, starts from the system setting, and is applied as `data-theme` on `<html>` |
 | `useHotkeys(map, enabled?)` | Runs handlers for keys, for example `{ " ": reveal, "1": again }`. Ignored while typing in a field or holding Ctrl, Alt or Cmd. The map can change every render |
 | `useDebounced(value, delay?)` | The value after it has stopped changing for `delay` ms (default 250). Use for search boxes |
@@ -21,7 +22,12 @@ Code: `frontend/src/hooks/`, `frontend/src/lib/`.
 | `cx(...)` | Joins class names, skipping falsy values: `cx("a", on && "b")` |
 | `formatDue(iso)` | "due now", "later today", "tomorrow", "in 5 days", or a date |
 | `plural(n, one, many?)` | `plural(2, "card")` gives "2 cards" |
-| `topicLabel(title, category)` | A topic title without its category prefix, capitalised: for places that already show the category |
+| `topicLabel(topic)` | A topic title without its innermost heading as a prefix, capitalised: for places that already show the heading |
+| `groupsUnder(topics, path)`, `total(name, topics)` | The headings and topics directly under a path, each with its totals, and the totals of any topics |
+| `isUnder(topic, path)` | Whether a topic sits under the headings in `path` |
+| `accuracy(tally)` | The percentage answered right, or null before any answer |
+| `scoreColor(percent)` | The colour of a score: red at 40% and below, amber at 65%, green at 90% and above, blended between. The only place scores get a colour |
+| `weakestFirst(items)`, `weakest(items)` | Topics or groups with the lowest accuracy first, and those answered often enough to act on |
 | `storage.get / set` | localStorage that never throws (private mode, quota) |
 | `types.ts` | The API's shapes: `Card`, `Deck`, `Stats`, `Grade` and so on. Keep in step with `backend/app/schemas.py` |
 

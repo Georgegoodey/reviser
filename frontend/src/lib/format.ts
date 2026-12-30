@@ -12,9 +12,9 @@ export function formatDue(iso: string, now: Date = new Date()): string {
 
 export const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
 
-/** A topic's title without its category as a prefix ("Python: async" under "Python" becomes "Async"), for places that already show the category. */
-export function topicLabel(title: string, category: string): string {
-  const prefix = `${category}: `;
+/** A topic's title without its innermost heading as a prefix ("Python: async" under "Python" becomes "Async"), for places that already show the heading. */
+export function topicLabel({ title, path }: { title: string; path: string[] }): string {
+  const prefix = `${path[path.length - 1]}: `;
   const short = title.startsWith(prefix) ? title.slice(prefix.length) : title;
   return short.charAt(0).toUpperCase() + short.slice(1);
 }

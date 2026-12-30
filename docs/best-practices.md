@@ -1,6 +1,6 @@
 # Best practices audit
 
-Where the code follows good practice, where it does not yet, and why. Written after a review of the backend, frontend and docs; each item points at the code. The Python and Docker practices here are the same ones the [quiz topics](features/quiz.md) teach, each with a source in the question bank.
+Where the code follows good practice, where it does not yet, and why. Written after a review of the backend, frontend and docs; each item points at the code. The Python and Docker practices here are the same ones the [test topics](features/test.md) teach, each with a source in the question bank.
 
 ## Followed
 
@@ -8,7 +8,7 @@ Where the code follows good practice, where it does not yet, and why. Written af
 |---|---|
 | One setting for the database, read from the environment with a typed settings class; production refuses the development default | `backend/app/core/config.py` |
 | Schema changes through migrations, with explicit constraint names (naming convention) so autogenerate and the database agree; `alembic check` is clean | `backend/migrations/`, `db/models.py` |
-| Integrity in the database: `CHECK`s, composite foreign keys, a partial unique index, a deferred constraint trigger, `RESTRICT` on history | [quiz](features/quiz.md#data-model), `migrations/versions/0001_create_schema.py` |
+| Integrity in the database: `CHECK`s, composite foreign keys, a partial unique index, a deferred constraint trigger, `RESTRICT` on history | [Test](features/test.md#data-model), `migrations/versions/0001_create_schema.py` |
 | `timestamptz` everywhere, timezone-aware datetimes, time injected for tests | `db/models.py`, `api/deps.py` |
 | Thin routers, behaviour in services, one place that turns domain errors into HTTP | `api/`, `services/`, `api/errors.py` |
 | Request is one transaction; the yield dependency uses `scope="function"` so the commit happens before the response is sent | `api/deps.py` |

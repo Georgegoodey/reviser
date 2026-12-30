@@ -29,12 +29,12 @@ def failures(session: Session, limit: int = QUESTION_LIMIT) -> FailuresOut:
         tallies[topic_id][difficulty] = DifficultyTally(answered=answered, wrong=n_wrong)
 
     topics = []
-    for topic in session.scalars(select(Topic).order_by(Topic.category, Topic.title)):
+    for topic in session.scalars(select(Topic).order_by(Topic.path, Topic.title)):
         by_difficulty = tallies[topic.id]
         answered = sum(t.answered for t in by_difficulty.values())
         n_wrong = sum(t.wrong for t in by_difficulty.values())
-        topics.append(TopicFailures(slug=topic.slug, title=topic.title, category=topic.category, answered=answered,
-                                    wrong=n_wrong, failure_percent=percent(n_wrong, answered), by_difficulty=by_difficulty))
+        topics.append(TopicFailures(slug=topic.slug, title=topic.title, path=topic.path, answered=answered, wrong=n_wrong,
+                                    failure_percent=percent(n_wrong, answered), by_difficulty=by_difficulty))
 
     rows = session.execute(
         select(McQuestion, Topic, func.count(QuizAnswer.quiz_question_id), wrong)

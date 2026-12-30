@@ -28,10 +28,11 @@ def list_topics(session: Session) -> list[TopicOut]:
             func.count(McQuestion.id).filter(McQuestion.difficulty == "easy"),
             func.count(McQuestion.id).filter(McQuestion.difficulty == "medium"),
             func.count(McQuestion.id).filter(McQuestion.difficulty == "hard"),
-        ).outerjoin(McQuestion).group_by(Topic.id).order_by(Topic.category, Topic.title)
+        ).outerjoin(McQuestion, (McQuestion.topic_id == Topic.id) & McQuestion.retired.is_(False))
+        .group_by(Topic.id).order_by(Topic.path, Topic.title)
     ).all()
-    return [TopicOut(slug=t.slug, title=t.title, category=t.category, description=t.description,
-                     source_project=t.source_project, total=total, easy=easy, medium=medium, hard=hard)
+    return [TopicOut(slug=t.slug, title=t.title, path=t.path, description=t.description, source_project=t.source_project,
+                     total=total, easy=easy, medium=medium, hard=hard)
             for t, total, easy, medium, hard in rows]
 
 
@@ -44,7 +45,7 @@ def start_quiz(session: Session, body: QuizCreate, now: datetime) -> QuizOut:
     missing = slugs - {t.slug for t in topics}
     if missing:
         raise NotFound(f"No topic called '{sorted(missing)[0]}'")
-    pick = select(McQuestion.id)
+    pick = select(McQuestion.id).where(McQuestion.retired.is_(False))
     if topics:
         pick = pick.where(McQuestion.topic_id.in_([t.id for t in topics]))
     if body.difficulty:
@@ -77,14 +78,14 @@ def _summary_query() -> Select:
 
 
 def _topics_by_quiz(session: Session, quiz_ids: list[int]) -> dict[int, list[TopicRef]]:
-    """The topics each quiz drew from, in the order the topic list shows them (category, then title).
+    """The topics each quiz drew from, in the order the topic list shows them (headings, then title).
 
     A quiz that drew from every topic has none."""
     rows = session.execute(
         select(quiz_topics.c.quiz_id, Topic.slug, Topic.title)
         .join(Topic, Topic.id == quiz_topics.c.topic_id)
         .where(quiz_topics.c.quiz_id.in_(quiz_ids))
-        .order_by(Topic.category, Topic.title)
+        .order_by(Topic.path, Topic.title)
     ).all()
     by_quiz: dict[int, list[TopicRef]] = {qid: [] for qid in quiz_ids}
     for quiz_id, slug, title in rows:
@@ -108,7 +109,7 @@ def list_quizzes(session: Session, limit: int = 50) -> list[QuizSummary]:
 def get_summary(session: Session, quiz_id: int) -> QuizSummary:
     rows = session.execute(_summary_query().where(Quiz.id == quiz_id)).all()
     if not rows:
-        raise NotFound("No such quiz")
+        raise NotFound("No such test")
     return _to_summaries(session, rows)[0]
 
 
@@ -138,10 +139,10 @@ def get_quiz(session: Session, quiz_id: int) -> QuizOut:
 def answer_question(session: Session, quiz_id: int, body: AnswerIn, now: datetime) -> AnswerOut:
     quiz = session.get(Quiz, quiz_id, with_for_update=True)      # serialises answers to one quiz, so finishing it is exact
     if quiz is None:
-        raise NotFound("No such quiz")
+        raise NotFound("No such test")
     qq = session.scalar(select(QuizQuestion).where(QuizQuestion.quiz_id == quiz_id, QuizQuestion.question_id == body.question_id))
     if qq is None:
-        raise NotFound("That question is not in this quiz")
+        raise NotFound("That question is not in this test")
     if qq.answer is not None:
         raise Conflict("That question has already been answered")
     question = qq.question

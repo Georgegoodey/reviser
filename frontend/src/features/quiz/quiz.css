@@ -7,3 +7,11 @@
 .face-choice.is-wrong { border-color: var(--danger); background: var(--danger-soft); }
 .quiz-answer { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px dashed var(--border); }
 .quiz-history-link { color: inherit; text-decoration: none; }
+
+.test-home { display: grid; gap: var(--space-4); align-items: start; }
+@media (min-width: 900px) { .test-home.has-side { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); } }
+.weak-topic { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.weak-topic + .weak-topic { border-top: var(--bw) solid var(--border); padding-top: var(--space-3); }
+.weak-topic p { font-size: 0.85rem; color: var(--text-muted); }
+.weak-topic .btn { flex-shrink: 0; }
+.flashcard-line { color: var(--text-muted); font-size: 0.9rem; }

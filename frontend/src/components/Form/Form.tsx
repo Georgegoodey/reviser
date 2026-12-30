@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cx } from "@/lib";
 import "./form.css";
 
@@ -87,90 +87,125 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
 }
 
 export interface CheckOption<T extends string> extends Option<T> {
-  /** Smaller text under the label. */
+  /** Smaller text on the right. */
   detail?: string;
 }
 
+/** A heading with options, or further headings, under it. */
 export interface CheckGroup<T extends string> {
   label: string;
-  options: CheckOption<T>[];
+  children: CheckNode<T>[];
 }
+
+export type CheckNode<T extends string> = CheckOption<T> | CheckGroup<T>;
 
 interface CheckboxTreeProps<T extends string> {
   value: T[];
-  groups: CheckGroup<T>[];
+  nodes: CheckNode<T>[];
   onChange: (value: T[]) => void;
   /** Names the list for screen readers; also shown as the legend when `showLabel` is set. */
   label: string;
   showLabel?: boolean;
+  /** Headings start closed and open with a click, for a long list. */
+  collapsible?: boolean;
 }
 
-/** A checkbox beside a heading; `partial` shows the dash for "some of the group". */
-function GroupCheckbox({ checked, partial, onChange }: { checked: boolean; partial: boolean; onChange: () => void }) {
+const optionsUnder = <T extends string>(node: CheckNode<T>): T[] => ("children" in node ? node.children.flatMap(optionsUnder) : [node.value]);
+
+interface CheckBranchProps<T extends string> {
+  group: CheckGroup<T>;
+  chosen: Set<T>;
+  /** Ticks or clears all the given options. */
+  onSet: (values: T[], on: boolean) => void;
+  collapsible?: boolean;
+}
+
+/** One heading and what is under it. Its own box shows a dash when only some are ticked. */
+function CheckBranch<T extends string>({ group, chosen, onSet, collapsible }: CheckBranchProps<T>) {
+  const [open, setOpen] = useState(!collapsible);
+  const id = useId();
+  const all = optionsUnder(group);
+  const count = all.filter((v) => chosen.has(v)).length;
   return (
-    <input
-      type="checkbox"
-      checked={checked}
-      onChange={onChange}
-      ref={(el) => {
-        if (el) el.indeterminate = partial;
-      }}
-    />
+    <div className="checktree-group">
+      <div className="checktree-row checktree-heading">
+        {collapsible && (
+          <button type="button" className="checktree-toggle" aria-expanded={open} aria-controls={id} aria-label={`${open ? "Hide" : "Show"} ${group.label}`} onClick={() => setOpen(!open)}>
+            <span aria-hidden className={cx("checktree-arrow", open && "is-open")} />
+          </button>
+        )}
+        <label className="checktree-label">
+          <input
+            type="checkbox"
+            aria-label={collapsible ? group.label : undefined}
+            checked={count === all.length}
+            onChange={() => onSet(all, count < all.length)}
+            ref={(el) => {
+              if (el) el.indeterminate = count > 0 && count < all.length;
+            }}
+          />
+          {!collapsible && group.label}
+        </label>
+        {/* on a folding heading the name opens the list, so a topic can be found without ticking everything */}
+        {collapsible && (
+          <button type="button" className="checktree-name" aria-hidden tabIndex={-1} onClick={() => setOpen(!open)}>{group.label}</button>
+        )}
+        <span className="checktree-count">{count ? `${count} of ${all.length}` : all.length}</span>
+      </div>
+      <div className="checktree-children" id={id} hidden={!open}>
+        {group.children.map((node) =>
+          "children" in node ? (
+            <CheckBranch key={node.label} group={node} chosen={chosen} onSet={onSet} collapsible={collapsible} />
+          ) : (
+            <CheckLeaf key={node.value} option={node} checked={chosen.has(node.value)} onSet={onSet} />
+          ),
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CheckLeaf<T extends string>({ option, checked, onSet }: { option: CheckOption<T>; checked: boolean; onSet: CheckBranchProps<T>["onSet"] }) {
+  return (
+    <label className="checktree-row">
+      <input type="checkbox" checked={checked} onChange={() => onSet([option.value], !checked)} />
+      {option.label}
+      {option.detail && <span className="checktree-count">{option.detail}</span>}
+    </label>
   );
 }
 
 /**
- * Several independent choices in indented groups. Ticking a group's box ticks or clears everything under it, and shows a
- * dash when only some are ticked. The value keeps the options' order, so it is stable whatever the click order.
+ * Several independent choices under indented headings, nested as deep as needed. Ticking a heading ticks or clears
+ * everything under it. The value keeps the options' order, so it is stable whatever the click order.
  */
-export function CheckboxTree<T extends string>({ value, groups, onChange, label, showLabel }: CheckboxTreeProps<T>) {
+export function CheckboxTree<T extends string>({ value, nodes, onChange, label, showLabel, collapsible }: CheckboxTreeProps<T>) {
   const chosen = new Set(value);
-  const order = groups.flatMap((g) => g.options.map((o) => o.value));
-  const emit = (next: Set<T>) => onChange(order.filter((v) => next.has(v)));
-  const toggle = (v: T) => {
+  const order = nodes.flatMap(optionsUnder);
+  const set = (values: T[], on: boolean) => {
     const next = new Set(chosen);
-    if (!next.delete(v)) next.add(v);
-    emit(next);
-  };
-  const toggleGroup = (g: CheckGroup<T>) => {
-    const next = new Set(chosen);
-    const allOn = g.options.every((o) => next.has(o.value));
-    g.options.forEach((o) => (allOn ? next.delete(o.value) : next.add(o.value)));
-    emit(next);
+    values.forEach((v) => (on ? next.add(v) : next.delete(v)));
+    onChange(order.filter((v) => next.has(v)));
   };
   return (
     <fieldset className="checktree">
       <legend className={cx(!showLabel && "sr-only")}>{label}</legend>
       <div className="checktree-actions">
-        <button type="button" className="link-button" onClick={() => emit(new Set(order))} disabled={chosen.size === order.length}>
+        <button type="button" className="link-button" onClick={() => set(order, true)} disabled={chosen.size === order.length}>
           Select all
         </button>
-        <button type="button" className="link-button" onClick={() => emit(new Set())} disabled={chosen.size === 0}>
+        <button type="button" className="link-button" onClick={() => set(order, false)} disabled={chosen.size === 0}>
           Clear
         </button>
       </div>
-      <div className="checktree-columns">
-        {groups.map((g) => {
-          const count = g.options.filter((o) => chosen.has(o.value)).length;
-          return (
-            <div key={g.label} className="checktree-group">
-              <label className="checktree-row checktree-heading">
-                <GroupCheckbox checked={count === g.options.length} partial={count > 0 && count < g.options.length} onChange={() => toggleGroup(g)} />
-                {g.label}
-                <span className="checktree-count">{count ? `${count} of ${g.options.length}` : g.options.length}</span>
-              </label>
-              <div className="checktree-children">
-                {g.options.map((o) => (
-                  <label key={o.value} className="checktree-row">
-                    <input type="checkbox" checked={chosen.has(o.value)} onChange={() => toggle(o.value)} />
-                    {o.label}
-                    {o.detail && <span className="checktree-count">{o.detail}</span>}
-                  </label>
-                ))}
-              </div>
-            </div>
-          );
-        })}
+      <div className="checktree-list">
+        {nodes.map((node) =>
+          "children" in node ? (
+            <CheckBranch key={node.label} group={node} chosen={chosen} onSet={set} collapsible={collapsible} />
+          ) : (
+            <CheckLeaf key={node.value} option={node} checked={chosen.has(node.value)} onSet={set} />
+          ),
+        )}
       </div>
     </fieldset>
   );

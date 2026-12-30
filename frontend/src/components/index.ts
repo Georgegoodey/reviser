@@ -8,7 +8,7 @@ export { Disclosure } from "./Disclosure";
 export { Empty } from "./Empty";
 export { Async, ProgressBar, Spinner } from "./Feedback";
 export { Checkbox, CheckboxTree, Field, Segmented, Select, TextInput, Textarea } from "./Form";
-export type { CheckGroup, CheckOption, Option } from "./Form";
+export type { CheckGroup, CheckNode, CheckOption, Option } from "./Form";
 export { Grid, Page, Row, Section, Spacer, Stack } from "./Layout";
 export { Modal } from "./Modal";
 export { Note } from "./Note";

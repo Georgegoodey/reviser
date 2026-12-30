@@ -49,8 +49,8 @@ export function StudySession({ cards, backTo }: { cards: Flashcard[]; backTo: st
   if (!current) {
     return (
       <Stack gap={5}>
-        <Empty title="Session complete" description="Come back when more flashcards are due." action={<Link to={backTo}>Back</Link>} />
-        <StatStrip stats={[{ label: "Flashcards finished", value: finished }, { label: "Needed another go", value: lapses }]} />
+        <Empty title="Session complete" action={<Link to={backTo}>Back</Link>} />
+        <StatStrip stats={[{ label: "Flashcards finished", value: finished }, { label: "Repeated", value: lapses }]} />
       </Stack>
     );
   }

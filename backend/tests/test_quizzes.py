@@ -23,9 +23,9 @@ def test_topics_are_listed_with_counts(client: TestClient):
     topics = client.get("/api/topics").json()
     assert len(topics) >= 10
     assert all(t["total"] == t["easy"] + t["medium"] + t["hard"] > 0 for t in topics)
-    assert all(t["category"] for t in topics)
-    headings = [category for category, _ in groupby(t["category"] for t in topics)]
-    assert len(headings) == len(set(headings))      # the topics of one category are listed together
+    for depth in range(1, max(len(t["path"]) for t in topics) + 1):      # what is under one heading is listed together
+        headings = [heading for heading, _ in groupby(tuple(t["path"][:depth]) for t in topics)]
+        assert len(headings) == len(set(headings)), depth
 
 
 def test_start_quiz_hides_the_answers(client: TestClient):
@@ -37,6 +37,23 @@ def test_start_quiz_hides_the_answers(client: TestClient):
         assert q["answer"] is None
         assert len(q["choices"]) == 4
         assert set(q["choices"][0]) == {"id", "text"}      # no is_correct sent
+
+
+def test_a_retired_question_stays_in_old_tests_but_not_in_new_ones(client: TestClient, db: Database):
+    topic = client.get("/api/topics").json()[0]
+    old = client.post("/api/quizzes", json={"topics": [topic["slug"]], "count": 1}).json()
+    question_id = old["questions"][0]["question_id"]
+    retire = text("UPDATE mc_questions SET retired = :r WHERE id = :q")
+    try:
+        with db.engine.begin() as conn:
+            conn.execute(retire, {"r": True, "q": question_id})
+        assert client.get("/api/topics").json()[0]["total"] == topic["total"] - 1
+        new = client.post("/api/quizzes", json={"topics": [topic["slug"]], "count": topic["total"]}).json()
+        assert question_id not in [q["question_id"] for q in new["questions"]]
+        assert client.get(f"/api/quizzes/{old['id']}").json()["questions"][0]["question_id"] == question_id
+    finally:
+        with db.engine.begin() as conn:
+            conn.execute(retire, {"r": False, "q": question_id})
 
 
 def test_answering_reveals_explanation_and_source_and_finishes_the_quiz(client: TestClient, db: Database):

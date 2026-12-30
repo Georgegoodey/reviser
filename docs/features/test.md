@@ -1,0 +1,42 @@
+# Test (multiple choice)
+
+Routes `/` (the home page: start a test), `/test/:id` (take or review one) and `/test/history` (all past tests). Code: `frontend/src/features/quiz/`, API `backend/app/api/quizzes.py`, service `backend/app/services/quizzes.py`. The screen says "test"; the code, API addresses and tables keep the older name `quiz`. Old `/quiz` links redirect.
+
+## Home page
+
+| Part | Shows |
+|---|---|
+| Start a test | Difficulty, length, and topics under nested headings (Programming, then .NET and C#, then ASP.NET Core). Headings start closed. A heading's box ticks everything under it; nothing ticked means every topic |
+| Your weakest topics | Up to three topics with at least 5 answers and something wrong, lowest accuracy first. **Test me** starts a 10 question test on that topic. Hidden until there is one |
+| Recent tests | Tests finished, questions answered, accuracy, and the last five tests. Hidden until there is one |
+| Flashcard line | How many flashcards are due, with a link to Study. Hidden when none are |
+
+The weakest topics come from `weakest` in `frontend/src/lib/topics.ts`, which [Insights](insights.md) uses too, so both always agree. Accuracy counts every answer ever given.
+
+## Taking a test
+
+1. The server draws random questions from the chosen topics and fixes them, in order, as `quiz_questions` rows.
+2. Each question shows four choices. Click one or press 1 to 4. The server records the answer and replies with whether it was right, the explanation and the **source link**. The correct choice is never sent before the question is answered.
+3. **Next question** (or <kbd>Enter</kbd>) moves on. When the last question is answered the test is finished (`finished_at`) and the results page lists every question with what you picked, why, and where to check it.
+4. An unfinished test shows how many questions are left; open it to carry on.
+
+## API
+
+| Endpoint | Does |
+|---|---|
+| `GET /api/topics` | Topics with their `path` (the headings they sit under, outside in) and question counts per difficulty, ordered by those then title |
+| `POST /api/quizzes` | Start a quiz (`topics`: a list of slugs, empty for every topic; `difficulty`; `count`); 404 if any slug is unknown, 400 if nothing matches |
+| `GET /api/quizzes` | History, newest first; each quiz lists its `topics` (empty means every topic) |
+| `GET /api/quizzes/{id}` | One quiz; answers appear only for answered questions |
+| `POST /api/quizzes/{id}/answers` | Answer a question; 409 if already answered, 400 if the choice is not that question's |
+
+## Data model
+
+`topics` → `mc_questions` → `mc_choices` hold the bank. `quizzes` → `quiz_questions` → `quiz_answers` hold history, and `quiz_topics` links a quiz to the topics it drew from (one row per topic; no rows means every topic). An answer row exists only once a question is answered, so there are no half-empty rows. Whether an answer was correct is not stored; it is read from the choice. The database enforces:
+
+- a question has **exactly one** correct choice (a partial unique index for "at most one" and a deferred constraint trigger for "at least one");
+- an answer's choice belongs to its question (composite foreign key `(question_id, choice_id)`);
+- a question or topic used by a quiz cannot be deleted (`RESTRICT`), so history is never orphaned;
+- every question has an `https` source (`CHECK`).
+
+Answering locks the quiz row, so finishing is exact even if two requests arrive together.

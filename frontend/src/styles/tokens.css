@@ -50,6 +50,11 @@
 }
 
 :root {
+  /* The score scale (lib/scoreColor.ts), the same in both themes. */
+  --score-low: #e5645a;
+  --score-middle: #f0b93a;
+  --score-high: #4fae5c;
+  --score-ink: #1d1512;
   --bw: 2px;     /* border width: every outline in the app */
   --radius: 10px;
   --radius-sm: 6px;
