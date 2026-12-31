@@ -116,7 +116,8 @@ def get_summary(session: Session, quiz_id: int) -> QuizSummary:
 def _detail(question: McQuestion, picked_choice_id: int) -> AnswerDetail:
     correct = next(c for c in question.choices if c.is_correct)
     return AnswerDetail(choice_id=picked_choice_id, is_correct=picked_choice_id == correct.id,
-                        correct_choice_id=correct.id, explanation=question.explanation, source=question.source)
+                        correct_choice_id=correct.id, explanation=question.explanation, source=question.source,
+                        feedback=question.feedback)
 
 
 def get_quiz(session: Session, quiz_id: int) -> QuizOut:

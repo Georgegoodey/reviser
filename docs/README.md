@@ -18,6 +18,7 @@ Write a doc for every major feature or component you add, in the matching folder
 | [Spaced repetition](features/spaced-repetition.md) | How a flashcard's next review time is worked out |
 | [Question bank](features/question-bank.md) | The SQL question rows, the flashcard files, and how sources are checked |
 | [Adding questions](../skills/add-questions/SKILL.md) | Step by step: where a topic belongs, how to write and check questions, how to load them. For people and any coding assistant |
+| [Question feedback](../skills/question-feedback/SKILL.md) | Step by step: list the questions flagged in the app, decide what to change, and change them |
 
 ## Components (`docs/components/`)
 

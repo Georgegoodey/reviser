@@ -4,6 +4,7 @@ import { Async, Badge, Button, Card, Note, Page, ProgressBar, RichText, Row, Sta
 import { useHotkeys, type HotkeyMap } from "@/hooks";
 import { cx, type Quiz, type QuizQuestion } from "@/lib";
 import { useAnswer, useQuiz } from "./hooks";
+import { QuestionFeedback } from "./QuestionFeedback";
 import { SourceLink } from "./SourceLink";
 import "../study/study.css";
 import "./quiz.css";
@@ -78,6 +79,7 @@ function Runner({ quiz }: { quiz: Quiz }) {
               <SourceLink url={current.answer.source} />
             </div>
           )}
+          {current.answer && <QuestionFeedback key={current.question_id} questionId={current.question_id} flags={current.answer.feedback} />}
         </Stack>
       </Card>
       {answer.error && <Note tone="danger">{answer.error.message}</Note>}
@@ -117,6 +119,7 @@ function Results({ quiz }: { quiz: Quiz }) {
               <>
                 <p className="face-explanation"><RichText text={q.answer.explanation} /></p>
                 <SourceLink url={q.answer.source} />
+                <QuestionFeedback questionId={q.question_id} flags={q.answer.feedback} />
               </>
             )}
           </Stack>

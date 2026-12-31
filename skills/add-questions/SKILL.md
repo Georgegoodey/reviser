@@ -169,6 +169,8 @@ Never edit a seed file or migration that others may already have applied. Add a 
   UPDATE topics SET path[1] = 'New name' WHERE path[1] = 'Old name';
   ```
 
+If the change answers feedback from the app, remove the flags it deals with in the same migration: see [question-feedback](../question-feedback/SKILL.md).
+
 Do not delete a question that a test has used. The database refuses it.
 
 ## 6. Finish

@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.services.srs import Grade
 
 Difficulty = Literal["easy", "medium", "hard"]
+FeedbackKind = Literal["too_hard", "too_easy", "irrelevant", "bad_wording"]
 SLUG = r"^[a-z0-9]+(-[a-z0-9]+)*$"
 HTTPS_URL = r"^https://\S+$"
 
@@ -96,6 +97,7 @@ class AnswerDetail(BaseModel):
     correct_choice_id: int
     explanation: str
     source: str
+    feedback: list[FeedbackKind]        # the question's flags, whichever test they were set in
 
 
 class QuizQuestionOut(BaseModel):
