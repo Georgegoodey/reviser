@@ -83,6 +83,12 @@ From [spec.md](spec.md) and [plan.md](plan.md). `[P]` can run at the same time a
 - [x] T046 Independent source check
 - [x] T047 Migration `0025`, update bank tests and docs
 
+## Phase 6g: economics, artificial intelligence and mathematics (US10)
+
+- [x] T048 [P] Write seeds 86 to 96 with the skill
+- [x] T049 Independent source check
+- [x] T050 Migration `0026`, update bank tests and docs
+
 ## Phase 7: finish
 
 - [x] T028 All checks in the plan, then walk every acceptance scenario

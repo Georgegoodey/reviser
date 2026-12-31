@@ -47,13 +47,14 @@ As a learner, I open the app and can start a test straight away, and see where I
 | Programming | Lean | new, see US6 |
 | Infrastructure and data | Docker | Compose and images, Docker in tests and CI |
 | Infrastructure and data | Databases | Migrations and SQL safety, and three new, see US10 |
-| Artificial Intelligence | Machine learning; Deep learning; Reasoning and decisions; Language models; AI agents; MCP; Evaluation, safety and security | see US8 |
+| Artificial Intelligence | Machine learning; Deep learning; Reasoning and decisions; Language models; AI agents; MCP; Evaluation, safety and security | see US8, and three new, see US10 |
 | Computer science | Graphs | new, see US5 |
 | Computer science | Algorithms and data structures; Operating systems and networking; Theory of computation; Security | new, see US10 |
 | Software engineering | System design | new, see US10 |
 | Programming | TypeScript; Functional programming; Git | new, see US10 |
 | Mathematics | Formal logic; Number theory and geometry | new, see US6 |
-| Mathematics | Linear algebra and calculus; Probability and statistics; Sets, algebra and categories | new, see US10 |
+| Mathematics | Linear algebra and calculus; Probability and statistics; Sets, algebra and categories; Combinatorics; Analysis | new, see US10 |
+| Economics | Microeconomics | new, see US10 |
 
 ### US5 (P3): test myself on graphs
 
@@ -129,13 +130,18 @@ The first three headings follow what these courses share: [Berkeley CS 188](http
 | Infrastructure and data, Databases | Indexes and query plans; transactions and isolation; data modelling |
 | Computer science, Theory of computation | Automata and formal languages; computability and complexity classes |
 | Mathematics, Linear algebra and calculus | Linear algebra; calculus and optimisation |
-| Mathematics, Probability and statistics | Probability; statistics |
+| Mathematics, Probability and statistics | Probability; statistics; information theory; Bayesian and causal reasoning |
+| Mathematics, Combinatorics | Counting and existence |
+| Mathematics, Analysis | Real analysis and topology; numerical computing |
+| Economics, Microeconomics | Game theory; decision theory; markets and incentives |
+| Artificial Intelligence, Language models | Training language models |
+| Artificial Intelligence, Deep learning | Interpretability; computer vision |
 | Mathematics, Sets, algebra and categories | Sets, functions and relations; groups, rings and fields; category theory |
 | Software engineering, System design | Distributed systems; scaling, caching and load balancing; observability |
 | Computer science, Security | Cryptography; web security |
 | Programming | TypeScript; functional programming; Git |
 
-The topics follow MIT 6.006 and Sedgewick and Wayne's [Algorithms](https://algs4.cs.princeton.edu/), [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/), [High Performance Browser Networking](https://hpbn.co/), Berkeley CS 186, Stanford CS 145 and [Use The Index, Luke](https://use-the-index-luke.com/). The mathematics draws on [Interactive Linear Algebra](https://textbooks.math.gatech.edu/ila/), OpenStax Calculus and Introductory Statistics, [Book of Proof](https://richardhammack.github.io/BookOfProof/), Keith Conrad's algebra notes and Leinster's [Basic Category Theory](https://arxiv.org/abs/1612.09375). System design draws on Google's [SRE books](https://sre.google/books/) and Kleppmann's Cambridge notes, security on [Boneh and Shoup](https://toc.cryptobook.us/), OWASP and MDN, and the programming topics on the TypeScript handbook, Cornell CS 3110 and [Pro Git](https://git-scm.com/book).
+The topics follow MIT 6.006 and Sedgewick and Wayne's [Algorithms](https://algs4.cs.princeton.edu/), [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/), [High Performance Browser Networking](https://hpbn.co/), Berkeley CS 186, Stanford CS 145 and [Use The Index, Luke](https://use-the-index-luke.com/). The mathematics draws on [Interactive Linear Algebra](https://textbooks.math.gatech.edu/ila/), OpenStax Calculus and Introductory Statistics, [Book of Proof](https://richardhammack.github.io/BookOfProof/), Keith Conrad's algebra notes and Leinster's [Basic Category Theory](https://arxiv.org/abs/1612.09375). System design draws on Google's [SRE books](https://sre.google/books/) and Kleppmann's Cambridge notes, security on [Boneh and Shoup](https://toc.cryptobook.us/), OWASP and MDN, and the programming topics on the TypeScript handbook, Cornell CS 3110 and [Pro Git](https://git-scm.com/book). Economics follows open textbooks ([CORE Econ](https://www.core-econ.org/), OpenStax, [Networks, Crowds, and Markets](https://www.cs.cornell.edu/home/kleinber/networks-book/)) and keeps to results that follow from stated assumptions. The newer AI and mathematics topics draw on [Dive into Deep Learning](https://d2l.ai/), Molnar's [Interpretable Machine Learning](https://christophm.github.io/interpretable-ml-book/), [Foundations of Computer Vision](https://visionbook.mit.edu/), MacKay's [information theory book](https://www.inference.org.uk/itprnn/book.html), Hernán and Robins's [What If](https://miguelhernan.org/whatifbook), Lebl's [Basic Analysis](https://www.jirka.org/ra/) and MIT 6.042.
 
 ## Functional requirements
 
@@ -155,7 +161,7 @@ The topics follow MIT 6.006 and Sedgewick and Wayne's [Algorithms](https://algs4
 - **SC-001** From opening the app, a test on any one topic starts in three clicks or fewer.
 - **SC-002** The word "quiz" appears on no screen.
 - **SC-003** The navigation has three items: Test, Study, Insights.
-- **SC-004** Sixty-three new topics and about 1,580 new questions, all independently source-checked.
+- **SC-004** Seventy-four new topics and about 1,860 new questions, all independently source-checked.
 - **SC-005** Past tests, answers and card review history are unchanged.
 
 ## Out of scope
