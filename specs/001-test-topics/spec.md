@@ -46,12 +46,12 @@ As a learner, I open the app and can start a test straight away, and see where I
 | Programming | .NET and C#, split into C#, ASP.NET Core, Data and services, Design and testing | two existing topics and nine new, see US7 |
 | Programming | Lean | new, see US6 |
 | Infrastructure and data | Docker | Compose and images, Docker in tests and CI |
-| Infrastructure and data | Databases | Migrations and SQL safety, and three new, see US10 |
+| Infrastructure and data | Databases | Migrations and SQL safety, and four new, see US10 |
 | Artificial Intelligence | Machine learning; Deep learning; Reasoning and decisions; Language models; AI agents; MCP; Evaluation, safety and security | see US8, and three new, see US10 |
 | Computer science | Graphs | new, see US5 |
-| Computer science | Algorithms and data structures; Operating systems and networking; Theory of computation; Security | new, see US10 |
+| Computer science | Algorithms and data structures; Computer architecture and concurrency; Operating systems and networking; Compilers and verification; Theory of computation; Security | new, see US10 |
 | Software engineering | System design | new, see US10 |
-| Programming | TypeScript; Functional programming; Git | new, see US10 |
+| Programming | TypeScript; Rust; Web front end; Functional programming; Git | new, see US10 |
 | Mathematics | Formal logic; Number theory and geometry | new, see US6 |
 | Mathematics | Linear algebra and calculus; Probability and statistics; Sets, algebra and categories; Combinatorics; Analysis | new, see US10 |
 | Economics | Microeconomics | new, see US10 |
@@ -127,7 +127,9 @@ The first three headings follow what these courses share: [Berkeley CS 188](http
 |---|---|
 | Computer science, Algorithms and data structures | Algorithm complexity; hash tables, trees and heaps; sorting and searching; recursion and dynamic programming |
 | Computer science, Operating systems and networking | Processes and memory; TCP, DNS, HTTP and TLS |
-| Infrastructure and data, Databases | Indexes and query plans; transactions and isolation; data modelling |
+| Computer science, Computer architecture and concurrency | Processors, caches and memory; threads, locks and memory models |
+| Computer science, Compilers and verification | Compilers and interpreters; formal verification |
+| Infrastructure and data, Databases | Indexes and query plans; transactions and isolation; data modelling; SQL queries |
 | Computer science, Theory of computation | Automata and formal languages; computability and complexity classes |
 | Mathematics, Linear algebra and calculus | Linear algebra; calculus and optimisation |
 | Mathematics, Probability and statistics | Probability; statistics; information theory; Bayesian and causal reasoning |
@@ -139,9 +141,9 @@ The first three headings follow what these courses share: [Berkeley CS 188](http
 | Mathematics, Sets, algebra and categories | Sets, functions and relations; groups, rings and fields; category theory |
 | Software engineering, System design | Distributed systems; scaling, caching and load balancing; observability |
 | Computer science, Security | Cryptography; web security |
-| Programming | TypeScript; functional programming; Git |
+| Programming | TypeScript; Rust ownership and borrowing; React and the browser; functional programming; Git |
 
-The topics follow MIT 6.006 and Sedgewick and Wayne's [Algorithms](https://algs4.cs.princeton.edu/), [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/), [High Performance Browser Networking](https://hpbn.co/), Berkeley CS 186, Stanford CS 145 and [Use The Index, Luke](https://use-the-index-luke.com/). The mathematics draws on [Interactive Linear Algebra](https://textbooks.math.gatech.edu/ila/), OpenStax Calculus and Introductory Statistics, [Book of Proof](https://richardhammack.github.io/BookOfProof/), Keith Conrad's algebra notes and Leinster's [Basic Category Theory](https://arxiv.org/abs/1612.09375). System design draws on Google's [SRE books](https://sre.google/books/) and Kleppmann's Cambridge notes, security on [Boneh and Shoup](https://toc.cryptobook.us/), OWASP and MDN, and the programming topics on the TypeScript handbook, Cornell CS 3110 and [Pro Git](https://git-scm.com/book). Economics follows open textbooks ([CORE Econ](https://www.core-econ.org/), OpenStax, [Networks, Crowds, and Markets](https://www.cs.cornell.edu/home/kleinber/networks-book/)) and keeps to results that follow from stated assumptions. The newer AI and mathematics topics draw on [Dive into Deep Learning](https://d2l.ai/), Molnar's [Interpretable Machine Learning](https://christophm.github.io/interpretable-ml-book/), [Foundations of Computer Vision](https://visionbook.mit.edu/), MacKay's [information theory book](https://www.inference.org.uk/itprnn/book.html), Hernán and Robins's [What If](https://miguelhernan.org/whatifbook), Lebl's [Basic Analysis](https://www.jirka.org/ra/) and MIT 6.042.
+The topics follow MIT 6.006 and Sedgewick and Wayne's [Algorithms](https://algs4.cs.princeton.edu/), [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/), [High Performance Browser Networking](https://hpbn.co/), Berkeley CS 186, Stanford CS 145 and [Use The Index, Luke](https://use-the-index-luke.com/). The mathematics draws on [Interactive Linear Algebra](https://textbooks.math.gatech.edu/ila/), OpenStax Calculus and Introductory Statistics, [Book of Proof](https://richardhammack.github.io/BookOfProof/), Keith Conrad's algebra notes and Leinster's [Basic Category Theory](https://arxiv.org/abs/1612.09375). System design draws on Google's [SRE books](https://sre.google/books/) and Kleppmann's Cambridge notes, security on [Boneh and Shoup](https://toc.cryptobook.us/), OWASP and MDN, and the programming topics on the TypeScript handbook, Cornell CS 3110 and [Pro Git](https://git-scm.com/book). Economics follows open textbooks ([CORE Econ](https://www.core-econ.org/), OpenStax, [Networks, Crowds, and Markets](https://www.cs.cornell.edu/home/kleinber/networks-book/)) and keeps to results that follow from stated assumptions. The newer AI and mathematics topics draw on [Dive into Deep Learning](https://d2l.ai/), Molnar's [Interpretable Machine Learning](https://christophm.github.io/interpretable-ml-book/), [Foundations of Computer Vision](https://visionbook.mit.edu/), MacKay's [information theory book](https://www.inference.org.uk/itprnn/book.html), Hernán and Robins's [What If](https://miguelhernan.org/whatifbook), Lebl's [Basic Analysis](https://www.jirka.org/ra/) and MIT 6.042. The machine and language topics draw on [Dive into Systems](https://diveintosystems.org/), [Crafting Interpreters](https://craftinginterpreters.com/), Stanford CS 143, Cornell CS 6120, [Software Foundations](https://softwarefoundations.cis.upenn.edu/), [The Rust Programming Language](https://doc.rust-lang.org/book/), [react.dev](https://react.dev/learn), MDN and the PostgreSQL manual.
 
 ## Functional requirements
 
@@ -161,7 +163,7 @@ The topics follow MIT 6.006 and Sedgewick and Wayne's [Algorithms](https://algs4
 - **SC-001** From opening the app, a test on any one topic starts in three clicks or fewer.
 - **SC-002** The word "quiz" appears on no screen.
 - **SC-003** The navigation has three items: Test, Study, Insights.
-- **SC-004** Seventy-four new topics and about 1,860 new questions, all independently source-checked.
+- **SC-004** Eighty-one new topics and about 2,030 new questions, all independently source-checked.
 - **SC-005** Past tests, answers and card review history are unchanged.
 
 ## Out of scope

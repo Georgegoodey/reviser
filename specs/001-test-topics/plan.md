@@ -63,6 +63,7 @@ Decks and sessions have their own prefix, so a deck called "session" cannot clas
 - Migration `0024_seed_maths_theory_of_computation`: seed files `69` to `77`.
 - Migration `0025_seed_system_design_security_programming`: seed files `78` to `85`.
 - Migration `0026_seed_economics_ai_mathematics`: seed files `86` to `96`.
+- Migration `0027_seed_machines_languages_queries`: seed files `97` to `103`.
 - `GET /api/topics` and `GET /api/stats/failures` give each topic's `path`, ordered by path, then title.
 - No new endpoints. The home page reads `/api/topics`, `/api/stats`, `/api/stats/failures` and `/api/quizzes`.
 
