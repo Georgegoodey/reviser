@@ -46,7 +46,7 @@ Wires a label, a control and hint or error text together (matching `id`, `aria-d
 | `Select<T>` | `value: T`, `options: {value, label}[]`, `onChange(value)` | `onChange` gets the value, not the event |
 | `Segmented<T>` | `value`, `options`, `onChange`, `label` | A few choices all visible at once; `label` names the group for screen readers |
 | `Checkbox` | native `checked` / `onChange` | `label` is the text beside it |
-| `CheckboxTree<T>` | `value: T[]`, `groups: {label, options: {value, label, detail?}[]}[]`, `onChange(value[])`, `label`, `showLabel?` | A multi-select in indented groups, in two columns, with *Select all* and *Clear*. A group's box ticks or clears everything under it and shows a dash when only some are ticked. The value keeps the options' order. `label` is the list's legend (visually hidden unless `showLabel`); `detail` is the small count on the right |
+| `CheckboxTree<T>` | `value: T[]`, `nodes`, `onChange(value[])`, `label`, `showLabel?`, `collapsible?` | A multi-select under indented headings, with *Select all* and *Clear*. A node is an option `{value, label, detail?}` or a heading `{label, children}`, nested as deep as needed. A heading's box ticks or clears everything under it and shows a dash when only some are ticked. With `collapsible`, top-level headings start closed. The value keeps the options' order. `label` is the list's legend (visually hidden unless `showLabel`) |
 
 ## `Tabs`
 

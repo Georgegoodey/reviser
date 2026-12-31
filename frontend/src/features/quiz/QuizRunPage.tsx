@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Async, Badge, Button, Card, Empty, Note, Page, ProgressBar, RichText, Row, Stack, StatStrip } from "@/components";
+import { Async, Badge, Button, Card, Note, Page, ProgressBar, RichText, Row, Stack, StatStrip } from "@/components";
 import { useHotkeys, type HotkeyMap } from "@/hooks";
 import { cx, type Quiz, type QuizQuestion } from "@/lib";
 import { useAnswer, useQuiz } from "./hooks";
@@ -14,7 +14,7 @@ export function QuizRunPage() {
   const id = Number(useParams().id);
   const quiz = useQuiz(id);
   return (
-    <Page title="Quiz" narrow>
+    <Page title="Test" narrow>
       <Async loading={quiz.isLoading} error={quiz.error}>
         {quiz.data && <Runner quiz={quiz.data} />}
       </Async>
@@ -45,7 +45,7 @@ function Runner({ quiz }: { quiz: Quiz }) {
 
   return (
     <Stack gap={4}>
-      <ProgressBar value={quiz.answered} max={quiz.total} label="Quiz progress" showCaption />
+      <ProgressBar value={quiz.answered} max={quiz.total} label="Test progress" showCaption />
       <Card padding="lg" className="face">
         <Stack gap={4}>
           <div className="face-meta">
@@ -73,7 +73,7 @@ function Runner({ quiz }: { quiz: Quiz }) {
           </ol>
           {current.answer && (
             <div className="quiz-answer" aria-live="polite">
-              <Badge tone={current.answer.is_correct ? "ok" : "danger"}>{current.answer.is_correct ? "Correct" : "Not quite"}</Badge>
+              <Badge tone={current.answer.is_correct ? "ok" : "danger"}>{current.answer.is_correct ? "Correct" : "Wrong"}</Badge>
               <p className="face-explanation"><RichText text={current.answer.explanation} /></p>
               <SourceLink url={current.answer.source} />
             </div>
@@ -92,7 +92,7 @@ function Runner({ quiz }: { quiz: Quiz }) {
   );
 }
 
-/** The finished quiz: the score, then every question with what was picked, why, and where to check it. */
+/** The finished test: the score, then every question with what was picked, why, and where to check it. */
 function Results({ quiz }: { quiz: Quiz }) {
   const percent = quiz.total ? Math.round((100 * quiz.correct) / quiz.total) : 0;
   return (
@@ -122,7 +122,7 @@ function Results({ quiz }: { quiz: Quiz }) {
           </Stack>
         </Card>
       ))}
-      <Empty title="Another go?" action={<Link to="/quiz">Back to quizzes</Link>} />
+      <Link to="/">Start another test</Link>
     </Stack>
   );
 }

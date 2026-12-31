@@ -27,6 +27,7 @@ from sqlalchemy import (
     Table,
     Text,
     UniqueConstraint,
+    false,
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY
@@ -130,11 +131,12 @@ class Topic(Base):
     """A subject the multiple choice questions are about, for example "Docker Compose"."""
 
     __tablename__ = "topics"
+    __table_args__ = (CheckConstraint("cardinality(path) > 0", name="path_not_empty"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     slug: Mapped[str] = mapped_column(String(80), unique=True)
     title: Mapped[str] = mapped_column(String(200))
-    category: Mapped[str] = mapped_column(String(80), default="Other", server_default="Other")   # the group it is listed under
+    path: Mapped[list[str]] = mapped_column(ARRAY(Text))      # the headings it sits under, outside in: ["Programming", "Python"]
     description: Mapped[str] = mapped_column(Text, default="", server_default="")
     source_project: Mapped[str | None] = mapped_column(String(200), default=None)
     created_at: Mapped[datetime] = mapped_column(TZ, default=utcnow, server_default=NOW)
@@ -160,6 +162,7 @@ class McQuestion(Base):
     explanation: Mapped[str] = mapped_column(Text, default="", server_default="")
     source: Mapped[str] = mapped_column(String(300))                # a page where the answer can be checked
     tags: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, server_default=EMPTY_TAGS)
+    retired: Mapped[bool] = mapped_column(default=False, server_default=false())    # left out of new tests, kept in old ones
     created_at: Mapped[datetime] = mapped_column(TZ, default=utcnow, server_default=NOW)
 
     topic: Mapped[Topic] = relationship(back_populates="questions")
@@ -207,7 +210,7 @@ class Quiz(Base):
     started_at: Mapped[datetime] = mapped_column(TZ, default=utcnow, server_default=NOW, index=True)
     finished_at: Mapped[datetime | None] = mapped_column(TZ, default=None)
 
-    topics: Mapped[list[Topic]] = relationship(secondary=quiz_topics, order_by=(Topic.category, Topic.title))
+    topics: Mapped[list[Topic]] = relationship(secondary=quiz_topics, order_by=(Topic.path, Topic.title))
     questions: Mapped[list["QuizQuestion"]] = relationship(back_populates="quiz", cascade="all, delete-orphan",
                                                            passive_deletes=True, order_by="QuizQuestion.position")
 

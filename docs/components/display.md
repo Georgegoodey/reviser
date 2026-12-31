@@ -4,7 +4,7 @@ Code: `components/Badge/`, `components/Stats/`, `components/Table/`, `components
 
 ## `Badge`
 
-A small pill for a status, count or tag. `tone`: `neutral` (default), `accent`, `ok`, `warn`, `danger`, `info`. Colour is never the only signal, so keep a word in the badge.
+A small pill for a status, count or tag. `tone`: `neutral` (default), `accent`, `ok`, `warn`, `danger`, `info`. For a score, pass the percentage as `score` instead and it takes its colour from `scoreColor`. Colour is never the only signal, so keep a word in the badge.
 
 ```tsx
 <Badge tone="ok">All caught up</Badge>

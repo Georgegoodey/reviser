@@ -11,8 +11,8 @@ def _rows(db: Database, sql: str):
         return conn.execute(text(sql)).all()
 
 
-def test_there_are_at_least_200_questions(db: Database):
-    assert _rows(db, "SELECT count(*) FROM mc_questions")[0][0] >= 200
+def test_the_whole_bank_is_loaded(db: Database):
+    assert _rows(db, "SELECT count(*) FROM mc_questions")[0][0] >= 2430
 
 
 def test_every_question_has_four_choices_and_one_correct(db: Database):
@@ -32,7 +32,7 @@ def test_difficulties_are_mixed_in_every_topic(db: Database):
     for slug, difficulty, n in _rows(db, """SELECT t.slug, q.difficulty, count(*) FROM mc_questions q
                                             JOIN topics t ON t.id = q.topic_id GROUP BY 1, 2"""):
         per_topic.setdefault(slug, Counter())[difficulty] = n
-    assert len(per_topic) >= 16
+    assert len(per_topic) >= 97
     for slug, counts in per_topic.items():
         assert sum(counts.values()) >= 20, slug
         assert set(counts) == {"easy", "medium", "hard"}, slug
@@ -45,8 +45,21 @@ def test_correct_answers_are_spread_over_all_positions(db: Database):
     assert all(0.15 < n / total < 0.35 for n in counts.values()), counts
 
 
-def test_every_topic_has_a_real_category(db: Database):
-    assert _rows(db, "SELECT slug FROM topics WHERE category IN ('', 'Other')") == []
+def test_every_topic_sits_under_named_headings(db: Database):
+    assert _rows(db, "SELECT slug FROM topics WHERE cardinality(path) < 2 OR 'Other' = ANY(path) OR '' = ANY(path)") == []
+
+
+def test_a_heading_appears_in_one_place(db: Database):
+    parents: dict[str, set[tuple[str, ...]]] = {}
+    for (path,) in _rows(db, "SELECT path FROM topics"):
+        for depth, heading in enumerate(path):
+            parents.setdefault(heading, set()).add(tuple(path[:depth]))
+    assert {h: p for h, p in parents.items() if len(p) > 1} == {}
+
+
+def test_dotnet_is_nested_under_programming(db: Database):
+    (path,) = _rows(db, "SELECT path FROM topics WHERE slug = 'aspnet-web-apis'")[0]
+    assert path == ["Programming", ".NET and C#", "ASP.NET Core"]
 
 
 def test_no_question_is_asked_twice(db: Database):

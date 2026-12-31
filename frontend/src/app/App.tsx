@@ -1,15 +1,19 @@
 import { lazy, Suspense } from "react";
-import { Link, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useParams } from "react-router-dom";
 import { Empty, Page, Spinner } from "@/components";
-import { DashboardPage } from "@/features/dashboard";
-import { DeckPage, DecksPage } from "@/features/decks";
-import { QuizPage, QuizRunPage } from "@/features/quiz";
-import { StudyPage } from "@/features/study";
+import { HistoryPage, QuizRunPage, TestPage } from "@/features/quiz";
+import { DeckPage, SessionPage, StudyPage } from "@/features/study";
 import { Header } from "./Header";
 import "./app.css";
 
 // The charts library is large, so it is only fetched when the Insights page is opened.
 const InsightsPage = lazy(() => import("@/features/insights").then((m) => ({ default: m.InsightsPage })));
+
+/** Sends an old address to its new one, keeping the last part (`/quiz/5` to `/test/5`). */
+function Moved({ to }: { to: string }) {
+  const { rest = "" } = useParams();
+  return <Navigate to={`${to}/${encodeURIComponent(rest)}`} replace />;
+}
 
 export default function App() {
   return (
@@ -17,15 +21,23 @@ export default function App() {
       <Header />
       <main className="app-main">
         <Routes>
-          <Route path="/" element={<DashboardPage />} />
-          <Route path="/decks" element={<DecksPage />} />
-          <Route path="/decks/:slug" element={<DeckPage />} />
+          <Route path="/" element={<TestPage />} />
+          <Route path="/test/history" element={<HistoryPage />} />
+          <Route path="/test/:id" element={<QuizRunPage />} />
           <Route path="/study" element={<StudyPage />} />
-          <Route path="/study/:slug" element={<StudyPage />} />
-          <Route path="/quiz" element={<QuizPage />} />
-          <Route path="/quiz/:id" element={<QuizRunPage />} />
+          <Route path="/study/decks/:slug" element={<DeckPage />} />
+          <Route path="/study/session/:slug?" element={<SessionPage />} />
           <Route path="/insights" element={<Suspense fallback={<Spinner />}><InsightsPage /></Suspense>} />
-          <Route path="*" element={<Page title="Not found"><Empty title="That page does not exist" action={<Link to="/">Go to Today</Link>} /></Page>} />
+
+          {/* addresses from before Quiz became Test and Decks joined Study */}
+          <Route path="/test" element={<Navigate to="/" replace />} />
+          <Route path="/quiz" element={<Navigate to="/" replace />} />
+          <Route path="/quiz/:rest" element={<Moved to="/test" />} />
+          <Route path="/decks" element={<Navigate to="/study" replace />} />
+          <Route path="/decks/:rest" element={<Moved to="/study/decks" />} />
+          <Route path="/study/:rest" element={<Moved to="/study/session" />} />
+
+          <Route path="*" element={<Page title="Not found"><Empty title="That page does not exist" action={<Link to="/">Go to Test</Link>} /></Page>} />
         </Routes>
       </main>
     </div>

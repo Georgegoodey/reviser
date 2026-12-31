@@ -1,8 +1,22 @@
 # Study (flashcards)
 
-Routes `/study` (everything due) and `/study/:slug` (one deck). Code: `frontend/src/features/study/`, API in `backend/app/api/study.py`, behaviour in `backend/app/services/study.py`. Multiple choice questions are not studied here; see [Quiz](quiz.md).
+Everything about flashcards is in this one section. Multiple choice questions are not studied here; see [Test](test.md).
 
-## Flow
+| Route | Shows |
+|---|---|
+| `/study` | What is due, the day streak, every deck with its due count and progress, **Study all due**, New deck |
+| `/study/decks/:slug` | One deck's flashcards: add, delete, study |
+| `/study/session`, `/study/session/:slug` | A sitting: everything due, or one deck |
+
+Old `/decks` and `/study/:slug` links redirect. Code: `frontend/src/features/study/`, API `backend/app/api/study.py` and `decks.py`, behaviour in `backend/app/services/study.py`, `decks.py` and `stats.py`.
+
+## Numbers
+
+- **Due now** includes new flashcards, because a flashcard that was never reviewed is due immediately.
+- **Day streak** counts back from today. If you have not studied yet today, yesterday's streak still counts. A day is a day in `REVISER_TIMEZONE` (default `Europe/London`).
+- **Mastered** (the bar on a deck) means an interval of 21 days or more.
+
+## A session
 
 1. The page fetches up to 50 due flashcards, most overdue first (`GET /api/study/queue?deck=<slug>&limit=50`). It fetches once per visit; the session then works from its own copy so answering does not reshuffle it.
 2. You see the question. Reveal the answer (button, <kbd>Space</kbd> or <kbd>Enter</kbd>). The answer, explanation and a link to the source appear.
@@ -25,6 +39,19 @@ Shortcuts are ignored while typing in a field, when a modal is open, when Ctrl, 
 The server only knows each flashcard's due time. "Show an Again flashcard again soon, in this sitting" is about one session, so the client handles it; the server still schedules it ten minutes ahead.
 
 The server locks the flashcard row while it records a review (`SELECT ... FOR UPDATE`), so two requests for the same flashcard cannot overwrite each other.
+
+## Decks API
+
+| Endpoint | Does |
+|---|---|
+| `GET /api/decks` | Every deck with total, due and new counts (one grouped query) |
+| `POST /api/decks` | Create a deck from a title (the slug is made from it; 409 if taken) |
+| `DELETE /api/decks/{slug}` | Delete a deck you made, with its flashcards |
+| `GET /api/decks/{slug}/flashcards` | Every flashcard in the deck |
+| `POST /api/decks/{slug}/flashcards` | Add a flashcard (`front`, `back`, optional `explanation`, `difficulty`, https `source`) |
+| `DELETE /api/flashcards/{id}` | Delete one flashcard you made |
+
+Decks and flashcards that come from a content file are `managed`: the app refuses to delete them (409) because they would come back at the next start. Edit the file instead.
 
 ## Not done yet
 

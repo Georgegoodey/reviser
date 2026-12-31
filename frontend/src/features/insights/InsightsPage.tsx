@@ -1,87 +1,88 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
-import { Async, Button, Card, Empty, Field, Grid, Note, Page, Row, Section, Select, StatStrip } from "@/components";
-import { keys, plural, topicLabel } from "@/lib";
-import { insightsApi } from "./api";
-import { MIN_ANSWERS } from "./chartTheme";
-import { DifficultyChart } from "./DifficultyChart";
-import { Heatmap } from "./Heatmap";
+import { Link, useSearchParams } from "react-router-dom";
+import { Async, Button, Card, Empty, Page, Row, Section, StatStrip } from "@/components";
+import { useFailures } from "@/hooks";
+import { accuracy, groupsUnder, isUnder, total, weakest, type TopicGroup } from "@/lib";
+import { GroupChart } from "./GroupChart";
+import { GroupTable } from "./GroupTable";
 import { MissedQuestions } from "./MissedQuestions";
-import { TopicChart } from "./TopicChart";
+import { Trail } from "./Trail";
 import "./insights.css";
 
-const ALL = "all";
+const weakestStat = (label: string, group?: TopicGroup) => ({
+  label,
+  value: group ? `${accuracy(group)}%` : "-",
+  hint: group?.name,
+});
 
+/** What you get right and wrong, one level of headings at a time. The level and the picked topic are in the address, so Back works. */
 export function InsightsPage() {
-  const report = useQuery({ queryKey: keys.failures, queryFn: insightsApi.failures });
-  const [topic, setTopic] = useState(ALL);
+  const report = useFailures();
+  const [params, setParams] = useSearchParams();
   const data = report.data;
+  const all = data?.topics ?? [];
 
-  const tried = data?.topics.filter((t) => t.answered > 0) ?? [];
-  const untried = data?.topics.filter((t) => t.answered === 0) ?? [];
-  const worst = [...tried].filter((t) => t.answered >= MIN_ANSWERS).sort((a, b) => (b.failure_percent ?? 0) - (a.failure_percent ?? 0))[0];
-  const questions = (data?.questions ?? []).filter((q) => topic === ALL || q.topic_slug === topic);
-  const topicOptions = [
-    { value: ALL, label: "All topics" },
-    ...tried.map((t) => ({ value: t.slug, label: topicLabel(t.title, t.category) })),
-  ];
+  const asked = params.getAll("in");
+  const path = all.some((t) => isUnder(t, asked)) ? asked : [];      // an old address may name a heading that has moved
+  const topics = all.filter((t) => isUnder(t, path));
+  const groups = groupsUnder(all, path);
+  const overall = total(path.length ? `All of ${path[path.length - 1]}` : "Everything", topics);
+  const picked = topics.find((t) => t.slug === params.get("topic"));
+
+  const go = (next: string[], topic?: string) => setParams([...next.map((name) => ["in", name] as [string, string]), ...(topic ? [["topic", topic] as [string, string]] : [])]);
+  const pick = (g: TopicGroup) => (g.slug ? go(path, g.slug === picked?.slug ? undefined : g.slug) : go([...path, g.name]));
+
+  const inView = new Set(topics.map((t) => t.slug));
+  const questions = (data?.questions ?? []).filter((q) => (picked ? q.topic_slug === picked.slug : inView.has(q.topic_slug)));
+  const headings = groups.filter((g) => !g.slug);
 
   return (
-    <Page title="Insights" subtitle="Which topics and questions you get wrong, from every quiz answer so far.">
+    <Page title="Insights">
       <Async loading={report.isLoading} error={report.error}>
         {data && data.answered === 0 && (
-          <Card><Empty title="No quiz answers yet" description="Answer a few questions and the failures show up here." action={<Link to="/quiz">Take a quiz</Link>} /></Card>
+          <Card><Empty title="No test answers yet" action={<Link to="/">Take a test</Link>} /></Card>
         )}
         {data && data.answered > 0 && (
           <>
-            <StatStrip
-              stats={[
-                { label: "Answers", value: data.answered },
-                { label: "Wrong", value: data.wrong, hint: `${Math.round((100 * data.wrong) / data.answered)}% of answers` },
-                { label: "Weakest topic", value: worst ? `${worst.failure_percent}%` : "-", hint: worst ? `${topicLabel(worst.title, worst.category)}, ${plural(worst.answered, "answer")}` : `needs ${MIN_ANSWERS} answers in a topic` },
-                { label: "Topics tried", value: `${tried.length} of ${data.topics.length}` },
-              ]}
-            />
+            <Trail path={path} onPick={(next) => go(next)} />
+            {overall.answered === 0 ? (
+              <Card><Empty title={`No answers in ${path[path.length - 1]} yet`} action={<Link to="/">Take a test</Link>} /></Card>
+            ) : (
+              <>
+                <StatStrip
+                  stats={[
+                    { label: "Accuracy", value: `${accuracy(overall)}%`, hint: `${overall.answered - overall.wrong}/${overall.answered}` },
+                    ...(headings.length > 1 ? [weakestStat("Weakest subject", weakest(headings)[0])] : []),
+                    weakestStat("Weakest topic", weakest(topics.map((t) => total(t.title, [t])))[0]),
+                    { label: "Topics tried", value: `${overall.tried} of ${overall.topics}` },
+                  ]}
+                />
 
-            <Section title="Failure rate by topic">
-              <Card padding="lg">
-                <TopicChart topics={data.topics} selected={topic} onPick={(slug) => setTopic((cur) => (cur === slug ? ALL : slug))} />
-                <p className="chart-note">
-                  The share of answers that were wrong, with wrong/answered at the end of each bar. Lighter bars, listed last, have fewer than {MIN_ANSWERS} answers, so read them as a hint.
-                  Click a bar to list that topic's questions below.
-                </p>
-              </Card>
-            </Section>
+                <Section title="Accuracy">
+                  <Card padding="lg">
+                    <GroupChart groups={groups} average={accuracy(overall) ?? 0} selected={picked?.slug} onPick={pick} />
+                  </Card>
+                </Section>
 
-            <Grid minColumn={420} gap={5}>
-              <Section title="By difficulty">
-                <Card padding="lg"><DifficultyChart topics={data.topics} /></Card>
+                <Section title={headings.length ? "Difficulty and coverage" : "Difficulty"}>
+                  <Card padding="lg">
+                    <GroupTable groups={groups} overall={overall} selected={picked?.slug} onPick={pick} />
+                  </Card>
+                </Section>
+              </>
+            )}
+
+            {overall.answered > 0 && (
+              <Section
+                title="Most-missed questions"
+                actions={picked && (
+                  <Row gap={2}>
+                    <span className="missed-filter">{picked.title}</span>
+                    <Button size="sm" variant="ghost" onClick={() => go(path)}>Show all</Button>
+                  </Row>
+                )}
+              >
+                <MissedQuestions key={`${path.join("/")} ${picked?.slug}`} questions={questions} />
               </Section>
-              <Section title="Topic by difficulty">
-                <Card padding="lg">
-                  <Heatmap topics={data.topics} />
-                  <p className="chart-note">Green: all right. The redder the cell, the more were wrong.</p>
-                </Card>
-              </Section>
-            </Grid>
-
-            <Section
-              title="Most-missed questions"
-              actions={
-                <Row gap={2}>
-                  {topic !== ALL && <Button size="sm" variant="ghost" onClick={() => setTopic(ALL)}>Clear filter</Button>}
-                  <Field label="Topic">{(p) => <Select {...p} value={topic} options={topicOptions} onChange={setTopic} />}</Field>
-                </Row>
-              }
-            >
-              <MissedQuestions questions={questions} />
-            </Section>
-
-            {untried.length > 0 && (
-              <Note>
-                Not tried yet: {untried.map((t) => topicLabel(t.title, t.category)).join(", ")}.
-              </Note>
             )}
           </>
         )}

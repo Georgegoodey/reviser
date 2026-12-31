@@ -74,7 +74,7 @@ class ReviewOut(BaseModel):
 class TopicOut(BaseModel):
     slug: str
     title: str
-    category: str       # the heading it is listed under
+    path: list[str]     # the headings it is listed under, outside in: ["Programming", "Python"]
     description: str
     source_project: str | None
     total: int
@@ -176,7 +176,7 @@ class DifficultyTally(BaseModel):
 class TopicFailures(BaseModel):
     slug: str
     title: str
-    category: str
+    path: list[str]
     answered: int
     wrong: int
     failure_percent: int | None                          # None until a question of the topic has been answered

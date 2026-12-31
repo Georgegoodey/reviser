@@ -7,7 +7,8 @@ from app.db.database import Database
 
 
 def _topic(conn) -> int:
-    return conn.scalar(text("INSERT INTO topics (slug, title) VALUES ('t-' || gen_random_uuid(), 'T') RETURNING id"))
+    return conn.scalar(text("INSERT INTO topics (slug, title, path) "
+                            "VALUES ('t-' || gen_random_uuid(), 'T', '{Test}') RETURNING id"))
 
 
 def _question(conn, topic_id: int, key: str = "q", source: str = "https://example.com") -> int:
