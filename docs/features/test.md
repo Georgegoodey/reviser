@@ -18,7 +18,8 @@ The weakest topics come from `weakest` in `frontend/src/lib/topics.ts`, which [I
 1. The server draws random questions from the chosen topics and fixes them, in order, as `quiz_questions` rows.
 2. Each question shows four choices. Click one or press 1 to 4. The server records the answer and replies with whether it was right, the explanation and the **source link**. The correct choice is never sent before the question is answered.
 3. **Next question** (or <kbd>Enter</kbd>) moves on. When the last question is answered the test is finished (`finished_at`) and the results page lists every question with what you picked, why, and where to check it.
-4. An unfinished test shows how many questions are left; open it to carry on.
+4. Once a question is answered, four icon buttons can flag it: **Too hard**, **Too easy**, **Seems irrelevant** and **Bad wording**. Pointing at one shows its name, and clicking it again removes the flag. They also show on the results page.
+5. An unfinished test shows how many questions are left; open it to carry on.
 
 ## API
 
@@ -29,6 +30,8 @@ The weakest topics come from `weakest` in `frontend/src/lib/topics.ts`, which [I
 | `GET /api/quizzes` | History, newest first; each quiz lists its `topics` (empty means every topic) |
 | `GET /api/quizzes/{id}` | One quiz; answers appear only for answered questions |
 | `POST /api/quizzes/{id}/answers` | Answer a question; 409 if already answered, 400 if the choice is not that question's |
+| `PUT /api/questions/{id}/feedback/{flag}` | Flag a question: `too_hard`, `too_easy`, `irrelevant` or `bad_wording`. Returns the question's flags; 404 for an unknown question, 422 for an unknown flag |
+| `DELETE /api/questions/{id}/feedback/{flag}` | Remove a flag, if set. Returns the question's flags |
 
 ## Data model
 
@@ -38,5 +41,7 @@ The weakest topics come from `weakest` in `frontend/src/lib/topics.ts`, which [I
 - an answer's choice belongs to its question (composite foreign key `(question_id, choice_id)`);
 - a question or topic used by a quiz cannot be deleted (`RESTRICT`), so history is never orphaned;
 - every question has an `https` source (`CHECK`).
+
+Flags are stored in `mc_questions.feedback`, a list on the question's row, so they belong to the question and show again in later tests. The database allows only the four known flags, and never both `too_hard` and `too_easy`. Flags change no score, difficulty or draw. To list the flagged questions and change them, follow [`skills/question-feedback/SKILL.md`](../../skills/question-feedback/SKILL.md).
 
 Answering locks the quiz row, so finishing is exact even if two requests arrive together.

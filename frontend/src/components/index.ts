@@ -9,6 +9,8 @@ export { Empty } from "./Empty";
 export { Async, ProgressBar, Spinner } from "./Feedback";
 export { Checkbox, CheckboxTree, Field, Segmented, Select, TextInput, Textarea } from "./Form";
 export type { CheckGroup, CheckNode, CheckOption, Option } from "./Form";
+export { IconToggle } from "./IconToggle";
+export type { IconToggleProps } from "./IconToggle";
 export { Grid, Page, Row, Section, Spacer, Stack } from "./Layout";
 export { Modal } from "./Modal";
 export { Note } from "./Note";

@@ -70,6 +70,9 @@ export interface QuizChoice {
   text: string;
 }
 
+/** What the user thinks is wrong with a question. */
+export type FeedbackKind = "too_hard" | "too_easy" | "irrelevant" | "bad_wording";
+
 /** What happened when a question was answered; only present once it has been. */
 export interface AnswerDetail {
   choice_id: number;
@@ -77,6 +80,8 @@ export interface AnswerDetail {
   correct_choice_id: number;
   explanation: string;
   source: string;
+  /** The question's flags, whichever test they were set in. */
+  feedback: FeedbackKind[];
 }
 
 export interface QuizQuestion {

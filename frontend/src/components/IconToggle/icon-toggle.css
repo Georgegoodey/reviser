@@ -1,0 +1,18 @@
+.icon-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: var(--bw) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.icon-toggle:hover { background: var(--surface-2); border-color: var(--accent); }
+.icon-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.icon-toggle[aria-pressed="true"]:hover { background: var(--accent-hover); border-color: var(--accent-hover); }

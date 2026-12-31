@@ -46,7 +46,7 @@ The tests use a separate `reviser_test` database on the same Postgres container,
 ```
 backend/app/         api (routes), services (srs, study, quizzes, stats, seed), db (models, migrate), content (flashcard files), core
 backend/migrations/  Alembic: versions/ (schema, question bank load) and seed/ (the question bank as SQL rows)
-skills/              how to do recurring jobs, as plain Markdown: add-questions
+skills/              how to do recurring jobs, as plain Markdown: add-questions, question-feedback
 backend/tests/
 frontend/src/        app (shell), components (generic UI), features (quiz: the Test pages, study, insights), hooks, lib, styles
 docs/                features/ and components/ explain the major pieces; best-practices.md audits the code

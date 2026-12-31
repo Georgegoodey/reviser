@@ -151,6 +151,8 @@ class McQuestion(Base):
         UniqueConstraint("topic_id", "key"),
         CheckConstraint(DIFFICULTY_SQL, name="difficulty"),
         CheckConstraint("source ~ '^https://'", name="source_is_https"),     # every question can be checked
+        CheckConstraint("feedback <@ ARRAY['too_hard', 'too_easy', 'irrelevant', 'bad_wording']", name="feedback_known"),
+        CheckConstraint("NOT feedback @> ARRAY['too_hard', 'too_easy']", name="feedback_hard_or_easy"),
         Index("ix_mc_questions_topic_difficulty", "topic_id", "difficulty"),
     )
 
@@ -163,6 +165,7 @@ class McQuestion(Base):
     source: Mapped[str] = mapped_column(String(300))                # a page where the answer can be checked
     tags: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, server_default=EMPTY_TAGS)
     retired: Mapped[bool] = mapped_column(default=False, server_default=false())    # left out of new tests, kept in old ones
+    feedback: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, server_default=EMPTY_TAGS)     # the user's flags
     created_at: Mapped[datetime] = mapped_column(TZ, default=utcnow, server_default=NOW)
 
     topic: Mapped[Topic] = relationship(back_populates="questions")

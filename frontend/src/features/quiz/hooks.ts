@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { keys, type QuizRequest } from "@/lib";
+import { keys, type FeedbackKind, type Quiz, type QuizRequest, type QuizSummary } from "@/lib";
 import { quizApi } from "./api";
 
 export const useTopics = () => useQuery({ queryKey: keys.topics, queryFn: quizApi.topics });
@@ -23,7 +23,7 @@ export function useAnswer(quizId: number) {
     mutationFn: (v: { questionId: number; choiceId: number }) => quizApi.answer(quizId, v.questionId, v.choiceId),
     // the answer carries the revealed detail, so the cached quiz is patched rather than refetched
     onSuccess: (res, v) => {
-      qc.setQueryData(keys.quiz(quizId), (old: import("@/lib").Quiz | undefined) =>
+      qc.setQueryData(keys.quiz(quizId), (old: Quiz | undefined) =>
         old && {
           ...old,
           ...res.quiz,
@@ -31,5 +31,18 @@ export function useAnswer(quizId: number) {
         });
       return Promise.all([qc.invalidateQueries({ queryKey: keys.quizzes, exact: true }), qc.invalidateQueries({ queryKey: keys.stats })]);
     },
+  });
+}
+
+export function useFeedback(questionId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { kind: FeedbackKind; on: boolean }) => quizApi.flag(questionId, v.kind, v.on),
+    // the question may be in several tests that are cached (they never expire), so every copy is patched
+    onSuccess: (feedback) =>
+      qc.setQueriesData({ queryKey: keys.quizzes }, (old: Quiz | QuizSummary[] | undefined) =>
+        old && "questions" in old
+          ? { ...old, questions: old.questions.map((q) => (q.question_id === questionId && q.answer ? { ...q, answer: { ...q.answer, feedback } } : q)) }
+          : old),
   });
 }

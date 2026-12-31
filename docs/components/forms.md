@@ -1,6 +1,6 @@
 # Actions and input
 
-Code: `components/Button/`, `components/Form/`, `components/Tabs/`.
+Code: `components/Button/`, `components/IconToggle/`, `components/Form/`, `components/Tabs/`.
 
 ## `Button`
 
@@ -19,6 +19,14 @@ A button that needs two clicks, for destructive actions. The first click turns i
 
 ```tsx
 <ConfirmButton onConfirm={() => remove(id)}>Delete</ConfirmButton>
+```
+
+## `IconToggle`
+
+A 44 pixel icon button that stays selected until it is pressed again. Icons come from `@phosphor-icons/react`: 24 pixels, `duotone`. `label` is both the tooltip (`title`) and the name for screen readers. A mouse click does not take the focus, so the page's keyboard shortcuts still work after it.
+
+```tsx
+<IconToggle icon={<PencilLineIcon size={24} weight="duotone" aria-hidden />} label="Bad wording" pressed={on} onToggle={toggle} />
 ```
 
 ## `Field`

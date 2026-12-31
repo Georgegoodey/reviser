@@ -11,7 +11,7 @@ import { Page, Section, Card, Button, Badge } from "@/components";
 | Group | Components | Doc |
 |---|---|---|
 | Layout | `Page`, `Section`, `Stack`, `Row`, `Grid`, `Spacer`, `Card`, `CardHeader` | [layout](layout.md) |
-| Actions and input | `Button`, `ConfirmButton`, `Field`, `TextInput`, `Textarea`, `Select`, `Segmented`, `Checkbox`, `Tabs` | [forms](forms.md) |
+| Actions and input | `Button`, `ConfirmButton`, `IconToggle`, `Field`, `TextInput`, `Textarea`, `Select`, `Segmented`, `Checkbox`, `Tabs` | [forms](forms.md) |
 | Display | `Badge`, `StatStrip`, `DataTable`, `Code`, `RichText`, `Kbd`, `Empty` | [display](display.md) |
 | Feedback and overlays | `Note`, `Spinner`, `ProgressBar`, `Async`, `Modal`, `Disclosure` | [feedback](feedback.md) |
 
