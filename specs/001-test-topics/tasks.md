@@ -65,6 +65,24 @@ From [spec.md](spec.md) and [plan.md](plan.md). `[P]` can run at the same time a
 - [x] T037 Independent source check, compare all AI questions for repeats
 - [x] T038 Migrations `0017` to `0022`, update bank tests and docs
 
+## Phase 6d: algorithms, systems and databases (US10)
+
+- [x] T039 [P] Write seeds 60 to 68 with the skill
+- [x] T040 Independent source check
+- [x] T041 Migration `0023`, update bank tests and docs
+
+## Phase 6e: mathematics and theory of computation (US10)
+
+- [x] T042 [P] Write seeds 69 to 77 with the skill
+- [x] T043 Independent source check, and open every cited PDF page
+- [x] T044 Migration `0024`, update bank tests and docs
+
+## Phase 6f: system design, security and programming (US10)
+
+- [x] T045 [P] Write seeds 78 to 85 with the skill
+- [x] T046 Independent source check
+- [x] T047 Migration `0025`, update bank tests and docs
+
 ## Phase 7: finish
 
 - [x] T028 All checks in the plan, then walk every acceptance scenario

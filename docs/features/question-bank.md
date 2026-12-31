@@ -4,7 +4,7 @@ Two kinds of material, stored differently because they behave differently.
 
 ## Multiple choice: SQL rows
 
-About 1,330 questions in 53 topics, as plain SQL in `backend/migrations/seed/NN_topic.sql`. Alembic data migrations run the files, each in one transaction:
+About 1,980 questions in 79 topics, as plain SQL in `backend/migrations/seed/NN_topic.sql`. Alembic data migrations run the files, each in one transaction:
 
 | Migration | Files | Topics |
 | --- | --- | --- |
@@ -26,6 +26,9 @@ About 1,330 questions in 53 topics, as plain SQL in `backend/migrations/seed/NN_
 | `0020_split_agents_llms_mcp` | none | Splits Agents and LLMs into Language models, AI agents, MCP, and Evaluation, safety and security. Questions move with their answers; three repeats are retired |
 | `0021_seed_llm_agent_mcp_questions` | 48 to 59 | More questions for the twelve topics made by 0020: language models, AI agents, MCP, evaluation and security |
 | `0022_seed_reasoning_responsible_ai` | 45 to 47 | Search, planning and games; uncertainty and reinforcement learning; fairness, safety and privacy |
+| `0023_seed_computer_science_databases` | 60 to 68 | Algorithms and data structures: complexity, hash tables, trees and heaps, sorting and searching, recursion and dynamic programming. Operating systems and networking. Databases: indexes and query plans, transactions and isolation, data modelling |
+| `0024_seed_maths_theory_of_computation` | 69 to 77 | Linear algebra, calculus and optimisation, probability, statistics, sets and relations, groups, rings and fields, category theory. Automata and formal languages, computability and complexity classes |
+| `0025_seed_system_design_security_programming` | 78 to 85 | System design: distributed systems, scaling and caching, observability. Security: cryptography, web security. TypeScript, functional programming, Git |
 
 Each file inserts one topic and then, per question, one `WITH q AS (INSERT INTO mc_questions ... RETURNING id) INSERT INTO mc_choices ...` statement with four choices and exactly one correct. Text is dollar-quoted (`$$ ... $$`) so apostrophes and backticks need no escaping.
 
@@ -37,7 +40,7 @@ Rules every question follows:
 - Four choices, one correct, the correct position spread evenly over 0 to 3.
 - A mix of easy, medium and hard, with an explanation of why.
 
-`backend/tests/test_question_bank.py` checks the loaded bank: at least 1,330 questions in 53 topics, four choices and one correct each, an https source and an explanation, all three difficulties in every topic, correct answers spread over all positions, named headings above every topic, and no repeated question.
+`backend/tests/test_question_bank.py` checks the loaded bank: at least 1,980 questions in 79 topics, four choices and one correct each, an https source and an explanation, all three difficulties in every topic, correct answers spread over all positions, named headings above every topic, and no repeated question.
 
 To add, replace or retire questions, follow [`skills/add-questions/SKILL.md`](../../skills/add-questions/SKILL.md). It is plain Markdown with one format check script, so a person or any coding assistant can use it. In short: a new seed file, an independent check, and a new migration. Seed files and migrations that others may have applied are never edited. A topic names its `path`, the headings it sits under from the outside in, and a heading always sits in the same place; a test checks this.
 
@@ -64,7 +67,7 @@ Authors are asked to open every source; independent checkers then re-open each s
 
 The .NET, agentic, MCP and AI files were each checked this way by a second agent that fetched every page itself. Their verdicts: 25 of 25 passed for .NET C#; 23 of 25 for ASP.NET (two sources replaced), 23 of 25 for agentic development and 22 of 25 for AI/LLM (the failures were wording or source fixes, applied); 24 of 25 for MCP (one distractor rewritten). The graph, Lean, formal logic and later .NET files were checked the same way, by an agent that answered each question before seeing the marked answer. On top of that, graph traces, truth tables and numeric answers were recomputed by script, the Lean snippets behind the answers were compiled (Lean 4.38 with Mathlib, December 2026), and C# claims were run on .NET 10 where the packages were at hand.
 
-The .NET topics and their grouping follow what published developer roadmaps agree on, and the machine learning, deep learning and reasoning topics follow university AI courses and textbooks. The lists are in `specs/001-test-topics/spec.md` (US7 and US8).
+The .NET topics and their grouping follow what published developer roadmaps agree on, and the machine learning, deep learning and reasoning topics follow university AI courses and textbooks. The lists are in `specs/001-test-topics/spec.md` (US7, US8 and US10).
 
 Every question can be answered in the head in about 30 seconds. None needs paper: no tracing an algorithm over a list of edges, no sums with several steps. A hard question asks about a deeper idea or a common misconception, not for more working. Logic and maths questions teach the mathematics itself: none asks what a paper, person or project said or did.
 

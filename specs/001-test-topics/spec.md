@@ -46,10 +46,14 @@ As a learner, I open the app and can start a test straight away, and see where I
 | Programming | .NET and C#, split into C#, ASP.NET Core, Data and services, Design and testing | two existing topics and nine new, see US7 |
 | Programming | Lean | new, see US6 |
 | Infrastructure and data | Docker | Compose and images, Docker in tests and CI |
-| Infrastructure and data | Databases | Migrations and SQL safety |
+| Infrastructure and data | Databases | Migrations and SQL safety, and three new, see US10 |
 | Artificial Intelligence | Machine learning; Deep learning; Reasoning and decisions; Language models; AI agents; MCP; Evaluation, safety and security | see US8 |
 | Computer science | Graphs | new, see US5 |
+| Computer science | Algorithms and data structures; Operating systems and networking; Theory of computation; Security | new, see US10 |
+| Software engineering | System design | new, see US10 |
+| Programming | TypeScript; Functional programming; Git | new, see US10 |
 | Mathematics | Formal logic; Number theory and geometry | new, see US6 |
+| Mathematics | Linear algebra and calculus; Probability and statistics; Sets, algebra and categories | new, see US10 |
 
 ### US5 (P3): test myself on graphs
 
@@ -116,6 +120,23 @@ The first three headings follow what these courses share: [Berkeley CS 188](http
 
 - **Given** `skills/add-questions/SKILL.md`, **when** a person or any coding assistant follows it, **then** they can place, write, check and load a topic without other instructions.
 
+### US10 (P3): test myself on the fields next to what I already study
+
+| Heading | New topics |
+|---|---|
+| Computer science, Algorithms and data structures | Algorithm complexity; hash tables, trees and heaps; sorting and searching; recursion and dynamic programming |
+| Computer science, Operating systems and networking | Processes and memory; TCP, DNS, HTTP and TLS |
+| Infrastructure and data, Databases | Indexes and query plans; transactions and isolation; data modelling |
+| Computer science, Theory of computation | Automata and formal languages; computability and complexity classes |
+| Mathematics, Linear algebra and calculus | Linear algebra; calculus and optimisation |
+| Mathematics, Probability and statistics | Probability; statistics |
+| Mathematics, Sets, algebra and categories | Sets, functions and relations; groups, rings and fields; category theory |
+| Software engineering, System design | Distributed systems; scaling, caching and load balancing; observability |
+| Computer science, Security | Cryptography; web security |
+| Programming | TypeScript; functional programming; Git |
+
+The topics follow MIT 6.006 and Sedgewick and Wayne's [Algorithms](https://algs4.cs.princeton.edu/), [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/), [High Performance Browser Networking](https://hpbn.co/), Berkeley CS 186, Stanford CS 145 and [Use The Index, Luke](https://use-the-index-luke.com/). The mathematics draws on [Interactive Linear Algebra](https://textbooks.math.gatech.edu/ila/), OpenStax Calculus and Introductory Statistics, [Book of Proof](https://richardhammack.github.io/BookOfProof/), Keith Conrad's algebra notes and Leinster's [Basic Category Theory](https://arxiv.org/abs/1612.09375). System design draws on Google's [SRE books](https://sre.google/books/) and Kleppmann's Cambridge notes, security on [Boneh and Shoup](https://toc.cryptobook.us/), OWASP and MDN, and the programming topics on the TypeScript handbook, Cornell CS 3110 and [Pro Git](https://git-scm.com/book).
+
 ## Functional requirements
 
 - **FR-001** The home page MUST lead with starting a test (topics, difficulty, length).
@@ -134,7 +155,7 @@ The first three headings follow what these courses share: [Berkeley CS 188](http
 - **SC-001** From opening the app, a test on any one topic starts in three clicks or fewer.
 - **SC-002** The word "quiz" appears on no screen.
 - **SC-003** The navigation has three items: Test, Study, Insights.
-- **SC-004** Thirty-seven new topics and about 930 new questions, all independently source-checked.
+- **SC-004** Sixty-three new topics and about 1,580 new questions, all independently source-checked.
 - **SC-005** Past tests, answers and card review history are unchanged.
 
 ## Out of scope

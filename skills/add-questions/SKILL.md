@@ -54,7 +54,7 @@ single backticks. No headings, lists or code blocks inside a question.
 
 **A source you have read.** Every question has one `https` link, at most 300 characters, to a page you opened and that supports the answer. Prefer official documentation, textbooks and
 lecture notes. One product's or library's documentation is fine as a source for a concept, as long as the claim holds beyond it. Link to the exact section: confirm that its
-`id` is in the page's HTML, use `#page=N` for a PDF, or link to the whole page if it has no anchors. If a page has moved,
+`id` is in the page's HTML, use `#page=N` for a PDF (count the file's pages, not the printed numbers, and open that page to confirm it), or link to the whole page if it has no anchors. If a page has moved,
 link to its new address. For a paper, link to a version with sections if there is one. Wikipedia is acceptable for settled facts in
 mathematics and computer science, and a university's copy is acceptable when the original does not open over https. Several questions may share a page. If no page supports the answer, drop the question.
 

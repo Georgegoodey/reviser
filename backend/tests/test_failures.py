@@ -27,7 +27,7 @@ def sit_every_easy_question(client: TestClient, db: Database, topic: str, wrong:
 def test_nothing_is_reported_before_any_answer(client: TestClient):
     body = client.get("/api/stats/failures").json()
     assert (body["answered"], body["wrong"], body["questions"]) == (0, 0, [])
-    assert len(body["topics"]) >= 53
+    assert len(body["topics"]) >= 79
     assert all(t["failure_percent"] is None and t["answered"] == 0 for t in body["topics"])
     assert all(t["path"] for t in body["topics"])
     assert all(set(t["by_difficulty"]) == {"easy", "medium", "hard"} for t in body["topics"])

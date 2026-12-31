@@ -59,6 +59,9 @@ Decks and sessions have their own prefix, so a deck called "session" cannot clas
 - Migration `0020_split_agents_llms_mcp`: twelve topics in place of four, questions moved with their answers.
 - Migration `0021_seed_llm_agent_mcp_questions`: seed files `48` to `59`.
 - Migration `0022_seed_reasoning_responsible_ai`: seed files `45` to `47`.
+- Migration `0023_seed_computer_science_databases`: seed files `60` to `68`.
+- Migration `0024_seed_maths_theory_of_computation`: seed files `69` to `77`.
+- Migration `0025_seed_system_design_security_programming`: seed files `78` to `85`.
 - `GET /api/topics` and `GET /api/stats/failures` give each topic's `path`, ordered by path, then title.
 - No new endpoints. The home page reads `/api/topics`, `/api/stats`, `/api/stats/failures` and `/api/quizzes`.
 
