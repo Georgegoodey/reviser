@@ -29,7 +29,12 @@ export function useAnswer(quizId: number) {
           ...res.quiz,
           questions: old.questions.map((q) => (q.question_id === v.questionId ? { ...q, answer: res.answer } : q)),
         });
-      return Promise.all([qc.invalidateQueries({ queryKey: keys.quizzes, exact: true }), qc.invalidateQueries({ queryKey: keys.stats })]);
+      return Promise.all([
+        qc.invalidateQueries({ queryKey: keys.quizzes, exact: true }),
+        qc.invalidateQueries({ queryKey: keys.stats }),
+        // a finished test may be a section's new score, in its notes and in the list of topics
+        ...(res.quiz.finished_at ? [qc.invalidateQueries({ queryKey: keys.allNotes }), qc.invalidateQueries({ queryKey: keys.topics })] : []),
+      ]);
     },
   });
 }

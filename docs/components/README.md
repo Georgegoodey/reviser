@@ -10,9 +10,9 @@ import { Page, Section, Card, Button, Badge } from "@/components";
 
 | Group | Components | Doc |
 |---|---|---|
-| Layout | `Page`, `Section`, `Stack`, `Row`, `Grid`, `Spacer`, `Card`, `CardHeader` | [layout](layout.md) |
+| Layout | `Page`, `Breadcrumbs`, `Section`, `Stack`, `Row`, `Grid`, `Spacer`, `Card`, `CardHeader` | [layout](layout.md) |
 | Actions and input | `Button`, `ConfirmButton`, `IconToggle`, `Field`, `TextInput`, `Textarea`, `Select`, `Segmented`, `Checkbox`, `Tabs` | [forms](forms.md) |
-| Display | `Badge`, `StatStrip`, `DataTable`, `Code`, `RichText`, `Kbd`, `Empty` | [display](display.md) |
+| Display | `Badge`, `StatStrip`, `DataTable`, `Code`, `RichText`, `Markdown`, `Kbd`, `Empty` | [display](display.md) |
 | Feedback and overlays | `Note`, `Spinner`, `ProgressBar`, `Async`, `Modal`, `Disclosure` | [feedback](feedback.md) |
 
 Hooks and helpers that go with them are in [hooks-and-lib](hooks-and-lib.md).

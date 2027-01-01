@@ -42,13 +42,18 @@ export function useDeleteFlashcard() {
 }
 
 /** The flashcards to study. Fetched once per visit: the session keeps its own copy so answering does not reshuffle it. */
-export const useStudyQueue = (deck?: string) =>
-  useQuery({ queryKey: keys.queue(deck), queryFn: () => studyApi.queue(deck), staleTime: Infinity, gcTime: 0, refetchOnWindowFocus: false });
+export const useStudyQueue = (deck?: string, section?: string) =>
+  useQuery({ queryKey: keys.queue(deck, section), queryFn: () => studyApi.queue(deck, section), staleTime: Infinity, gcTime: 0, refetchOnWindowFocus: false });
 
 export function useReviewFlashcard() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (v: { id: number; grade: Grade }) => studyApi.review(v.id, v.grade),
-    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: keys.decks }), qc.invalidateQueries({ queryKey: keys.stats })]),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: keys.decks }),
+        qc.invalidateQueries({ queryKey: keys.stats }),
+        qc.invalidateQueries({ queryKey: keys.allNotes }),
+      ]),
   });
 }

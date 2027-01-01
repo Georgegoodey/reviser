@@ -21,6 +21,9 @@ export function weakestFirst<T extends DifficultyTally>(items: T[]): T[] {
 export const weakest = <T extends DifficultyTally>(items: T[]): T[] =>
   weakestFirst(items).filter((t) => t.answered >= MIN_ANSWERS && t.wrong > 0);
 
+/** The address of one heading in a list of topics, such as `/learn?in=Programming&in=Python`. */
+export const headingUrl = (page: string, path: string[]): string => (path.length ? `${page}?${new URLSearchParams(path.map((name) => ["in", name]))}` : page);
+
 /** Whether a topic sits under the headings in `path`, given from the outside in. */
 export const isUnder = (topic: { path: string[] }, path: string[]): boolean => path.every((name, depth) => topic.path[depth] === name);
 

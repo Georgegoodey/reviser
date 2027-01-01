@@ -3,6 +3,14 @@
 export type Difficulty = "easy" | "medium" | "hard";
 export type Grade = "again" | "hard" | "good" | "easy";
 
+/** Which part of which topic's notes something belongs to. */
+export interface SectionRef {
+  /** The topic's slug. */
+  topic: string;
+  key: string;
+  title: string;
+}
+
 // ── flashcards ──
 
 export interface Flashcard {
@@ -17,7 +25,10 @@ export interface Flashcard {
   /** A page where the answer can be checked. */
   source: string | null;
   tags: string[];
-  due_at: string;
+  /** The part of the notes that teaches it. */
+  section: SectionRef | null;
+  /** null for a card from the notes that has not been started. */
+  due_at: string | null;
   interval_days: number;
   repetitions: number;
   lapses: number;
@@ -40,6 +51,8 @@ export interface Deck {
   description: string;
   source_project: string | null;
   managed: boolean;
+  /** The slug of the topic whose notes these flashcards belong to. */
+  topic: string | null;
   total: number;
   due: number;
   new: number;
@@ -63,6 +76,9 @@ export interface Topic {
   easy: number;
   medium: number;
   hard: number;
+  /** Parts of its notes; 0 when it has none. */
+  sections: number;
+  sections_tested: number;
 }
 
 export interface QuizChoice {
@@ -103,6 +119,8 @@ export interface QuizSummary {
   id: number;
   /** The topics the quiz drew from; empty means every topic. */
   topics: TopicRef[];
+  /** Set when the quiz tested one section of the notes. */
+  section: SectionRef | null;
   difficulty: Difficulty | null;
   started_at: string;
   finished_at: string | null;
@@ -118,6 +136,8 @@ export interface Quiz extends QuizSummary {
 export interface QuizRequest {
   /** Topic slugs; leave empty for every topic. */
   topics: string[];
+  /** The key of a section of the notes, to ask only its questions; needs exactly one topic. */
+  section?: string;
   difficulty?: Difficulty;
   count: number;
 }
@@ -125,6 +145,31 @@ export interface QuizRequest {
 export interface AnswerResult {
   answer: AnswerDetail;
   quiz: QuizSummary;
+}
+
+// ── notes ──
+
+export interface NoteSection {
+  key: string;
+  title: string;
+  /** Markdown; `[1]` refers to source number 1. */
+  body: string;
+  sources: { number: number; title: string; url: string }[];
+  questions: number;
+  /** The latest finished test of this section. */
+  last_test: { quiz_id: number; correct: number; total: number } | null;
+  cards: { total: number; new: number; due: number; next_due_at: string | null };
+}
+
+export interface Notes {
+  slug: string;
+  title: string;
+  path: string[];
+  description: string;
+  questions: number;
+  /** The slug of the deck that holds the flashcards. */
+  deck: string | null;
+  sections: NoteSection[];
 }
 
 // ── stats ──

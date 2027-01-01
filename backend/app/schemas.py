@@ -12,6 +12,14 @@ SLUG = r"^[a-z0-9]+(-[a-z0-9]+)*$"
 HTTPS_URL = r"^https://\S+$"
 
 
+class SectionRef(BaseModel):
+    """Which part of which topic's notes something belongs to."""
+
+    topic: str      # the topic's slug
+    key: str
+    title: str
+
+
 # ── flashcards ───────────────────────────────────────────────────────────────────────────────────────────────
 
 class FlashcardContent(BaseModel):
@@ -35,7 +43,8 @@ class FlashcardOut(FlashcardContent):
     id: int
     deck_slug: str
     managed: bool          # True when the card comes from a content file (edit the file, not the app)
-    due_at: datetime
+    section: SectionRef | None      # the part of the notes that teaches it
+    due_at: datetime | None         # None: a section's card that has not been started
     interval_days: int
     repetitions: int
     lapses: int
@@ -55,6 +64,7 @@ class DeckOut(BaseModel):
     description: str
     source_project: str | None
     managed: bool
+    topic: str | None       # the slug of the topic whose notes these flashcards belong to
     total: int
     due: int
     new: int
@@ -82,6 +92,8 @@ class TopicOut(BaseModel):
     easy: int
     medium: int
     hard: int
+    sections: int           # parts of its notes; 0 means it has none
+    sections_tested: int
 
 
 class ChoiceOut(BaseModel):
@@ -113,6 +125,8 @@ class QuizQuestionOut(BaseModel):
 class QuizCreate(BaseModel):
     # topic slugs; an empty list draws from every topic
     topics: list[Annotated[str, Field(pattern=SLUG)]] = Field(default_factory=list, max_length=100)
+    # the key of a section of the notes, to ask only its questions; needs exactly one topic
+    section: str | None = Field(default=None, pattern=SLUG)
     difficulty: Difficulty | None = None
     count: int = Field(default=10, ge=1, le=50)
 
@@ -125,6 +139,7 @@ class TopicRef(BaseModel):
 class QuizSummary(BaseModel):
     id: int
     topics: list[TopicRef]      # empty means the quiz drew from every topic
+    section: SectionRef | None      # set when it tested one section of the notes
     difficulty: Difficulty | None
     started_at: datetime
     finished_at: datetime | None
@@ -145,6 +160,47 @@ class AnswerIn(BaseModel):
 class AnswerOut(BaseModel):
     answer: AnswerDetail
     quiz: QuizSummary
+
+
+# ── notes ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+class SourceOut(BaseModel):
+    number: int
+    title: str
+    url: str
+
+
+class SectionScore(BaseModel):
+    quiz_id: int
+    correct: int
+    total: int
+
+
+class SectionCards(BaseModel):
+    total: int
+    new: int        # never reviewed
+    due: int
+    next_due_at: datetime | None
+
+
+class SectionOut(BaseModel):
+    key: str
+    title: str
+    body: str       # Markdown; `[1]` refers to source number 1
+    sources: list[SourceOut]
+    questions: int
+    last_test: SectionScore | None      # the latest finished test on this section
+    cards: SectionCards
+
+
+class NotesOut(BaseModel):
+    slug: str
+    title: str
+    path: list[str]
+    description: str
+    questions: int
+    deck: str | None        # the slug of the deck that holds the flashcards
+    sections: list[SectionOut]
 
 
 # ── stats ────────────────────────────────────────────────────────────────────────────────────────────────────

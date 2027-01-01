@@ -1,0 +1,17 @@
+.md { display: flex; flex-direction: column; gap: var(--space-4); }
+.md > * { min-width: 0; }
+.md h3 { font-size: 1.1rem; margin-top: var(--space-2); }
+.md ol, .md ul { margin: 0; padding-left: 1.4em; }
+.md li + li { margin-top: var(--space-1); }
+.md blockquote { margin: 0; padding-left: var(--space-4); border-left: var(--bw) solid var(--border); color: var(--text-muted); }
+.md code { font-family: var(--mono); font-size: 0.88em; background: var(--surface-2); padding: 1px 6px; border-radius: 4px; }
+.md pre { margin: 0; padding: var(--space-3); overflow-x: auto; background: var(--surface-2); border-radius: var(--radius-sm); line-height: 1.5; }
+.md pre code { padding: 0; background: none; }
+/* what a program shows, marked as `text`, looks different from the program */
+.md pre:has(> .language-text) { background: none; box-shadow: inset 0 0 0 var(--bw) var(--surface-2); }
+/* wide formulas and tables scroll by themselves, so the page never does */
+.md .katex-display, .md-table { margin: 0; padding: 2px 0; overflow-x: auto; overflow-y: hidden; }
+.md table { width: 100%; border-collapse: collapse; }
+.md th, .md td { padding: var(--space-2) var(--space-3); border: var(--bw) solid var(--border); text-align: left; }
+.md th { background: var(--surface-2); }
+.md .md-reference { font-size: 0.8em; font-weight: 600; line-height: 0; vertical-align: super; text-decoration: none; }

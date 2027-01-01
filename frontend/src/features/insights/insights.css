@@ -19,17 +19,12 @@
 .heat tfoot th { font-weight: 700; }
 .heat-name { padding: 2px 4px; margin: -2px -4px; background: none; border: 0; border-radius: var(--radius-sm); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .heat-name:hover { text-decoration: underline; }
-.heat-name:focus-visible, .trail button:focus-visible { outline: var(--bw) solid var(--accent); outline-offset: 1px; }
-.heat-selected th { font-weight: 700; }
+.heat-name:focus-visible, .heat-selected th { font-weight: 700; }
 .heat-untried { color: var(--text-muted); }
 
 .coverage { padding: 4px 6px; min-width: 84px; text-align: center; color: var(--text-muted); font-size: 0.8rem; }
 .coverage-track { display: block; height: 6px; margin-top: 4px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
 .coverage-track span { display: block; height: 100%; background: var(--accent); }
-
-.trail ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; }
-.trail li + li::before { content: "\203a"; margin: 0 var(--space-2); color: var(--text-muted); }
-.trail button { padding: 2px 4px; margin: 0 -4px; background: none; border: 0; border-radius: var(--radius-sm); color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 
 @media (max-width: 600px) {
   .heat { border-spacing: 3px; font-size: 0.8rem; }

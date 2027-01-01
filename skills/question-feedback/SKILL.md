@@ -90,6 +90,8 @@ def downgrade() -> None:
 
 Seed files and retiring are covered in [add-questions](../add-questions/SKILL.md), steps 3 and 5 and "Changing questions that are already loaded".
 
+If the question's topic has notes, a replacement needs the section that teaches it (`section_id`): see step 5 of [add-questions](../add-questions/SKILL.md). If a question is flagged as too hard, also check that its section teaches the idea.
+
 ## 5. Check and load
 
 1. Have someone who has not seen your reasoning check every new or reworded question, as in step 4 of [add-questions](../add-questions/SKILL.md).

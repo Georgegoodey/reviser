@@ -1,19 +1,30 @@
 """Studying flashcards: which are due, and recording an answer."""
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from app.core.errors import NotFound
-from app.db.models import Deck, Flashcard, FlashcardReview
+from app.core.errors import InvalidInput, NotFound
+from app.db.models import Deck, Flashcard, FlashcardReview, NoteSection
 from app.services import srs
+from app.services.decks import WITH_SECTION
 
 
-def due_flashcards(session: Session, now: datetime, deck_slug: str | None = None, limit: int = 20) -> list[Flashcard]:
-    """Flashcards due at `now`, the most overdue first. New cards are due from the moment they exist."""
-    q = select(Flashcard).join(Deck).where(Flashcard.due_at <= now).order_by(Flashcard.due_at, Flashcard.id).limit(limit)
+def due_flashcards(session: Session, now: datetime, deck_slug: str | None = None, section_key: str | None = None,
+                   limit: int = 20) -> list[Flashcard]:
+    """Flashcards due at `now`, the most overdue first.
+
+    A deck's own new cards are due from the moment they exist. The cards of a topic's notes wait until they are started, so
+    they come up only when their deck (or one section of it) is asked for."""
+    if section_key and not deck_slug:
+        raise InvalidInput("Name the deck that the section belongs to")
+    q = select(Flashcard).options(WITH_SECTION).join(Deck).order_by(Flashcard.due_at.nulls_last(), Flashcard.id).limit(limit)
     if deck_slug:
-        q = q.where(Deck.slug == deck_slug)
+        q = q.where(Deck.slug == deck_slug, or_(Flashcard.due_at <= now, Flashcard.due_at.is_(None)))
+        if section_key:
+            q = q.where(Flashcard.section.has(NoteSection.key == section_key))
+    else:
+        q = q.where(Flashcard.due_at <= now)
     return list(session.scalars(q).all())
 
 

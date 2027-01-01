@@ -1,5 +1,4 @@
-import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useRef, useState, type ReactNode } from "react";
 import { Button, Empty, Kbd, Note, ProgressBar, Row, Stack, StatStrip } from "@/components";
 import { useHotkeys, type HotkeyMap } from "@/hooks";
 import type { Flashcard, Grade } from "@/lib";
@@ -8,11 +7,19 @@ import { GRADE_KEYS, GradeButtons } from "./GradeButtons";
 import { useReviewFlashcard } from "./hooks";
 import "./study.css";
 
+interface Props {
+  cards: Flashcard[];
+  /** Shown when the last card is done: the way back. */
+  end: ReactNode;
+  /** Whether a card from the notes links to its section. */
+  linkToNotes?: boolean;
+}
+
 /**
  * Works through a fixed list of cards. A card answered "Again" goes to the back of the list so it comes round again in this
  * session; any other answer finishes it. The server holds the real schedule; this only decides the order within one sitting.
  */
-export function StudySession({ cards, backTo }: { cards: Flashcard[]; backTo: string }) {
+export function StudySession({ cards, end, linkToNotes }: Props) {
   const [queue, setQueue] = useState(cards);
   const [revealed, setRevealed] = useState(false);
   const [finished, setFinished] = useState(0);
@@ -49,7 +56,7 @@ export function StudySession({ cards, backTo }: { cards: Flashcard[]; backTo: st
   if (!current) {
     return (
       <Stack gap={5}>
-        <Empty title="Session complete" action={<Link to={backTo}>Back</Link>} />
+        <Empty title="Session complete" action={end} />
         <StatStrip stats={[{ label: "Flashcards finished", value: finished }, { label: "Repeated", value: lapses }]} />
       </Stack>
     );
@@ -58,7 +65,7 @@ export function StudySession({ cards, backTo }: { cards: Flashcard[]; backTo: st
   return (
     <Stack gap={4}>
       <ProgressBar value={finished} max={cards.length} label="Session progress" showCaption />
-      <CardFace key={current.id} card={current} revealed={revealed} />
+      <CardFace key={current.id} card={current} revealed={revealed} linkToNotes={linkToNotes} />
       {revealed ? (
         <GradeButtons onGrade={grade} disabled={review.isPending} />
       ) : (

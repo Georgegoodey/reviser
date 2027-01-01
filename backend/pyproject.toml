@@ -39,7 +39,7 @@ target-version = "py311"
 select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
-"migrations/versions/*" = ["E501"]     # Alembic writes long constraint names
+"migrations/versions/*" = ["E501", "RUF001"]     # Alembic writes long constraint names, questions can hold Greek letters
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

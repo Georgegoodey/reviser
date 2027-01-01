@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Async, Badge, Button, ConfirmButton, DataTable, Note, Page, RichText, Row, Segmented, Stack, TextInput, type Column } from "@/components";
+import { Async, Badge, Button, ConfirmButton, DataTable, Note, Page, Row, Segmented, Stack, TextInput, type Column } from "@/components";
 import { useDebounced } from "@/hooks";
 import { formatDue, type Flashcard } from "@/lib";
 import { AddFlashcardModal } from "./AddFlashcardModal";
+import { CardText } from "./CardText";
 import { useDecks, useDeleteDeck, useDeleteFlashcard, useFlashcards } from "./hooks";
 
 type Filter = "all" | "due" | "new";
@@ -26,24 +27,33 @@ export function DeckPage() {
   const query = useDebounced(search.trim().toLowerCase());
 
   const deck = decks.data?.find((d) => d.slug === slug);
+  // a new card is already due, except in a deck from the notes, where it waits to be started from here
+  const ready = deck ? deck.due + (deck.topic ? deck.new : 0) : 0;
   const visible = useMemo(() => {
     const now = new Date();
     return (cards.data ?? []).filter(
       (c) =>
         (!query || c.front.toLowerCase().includes(query) || c.back.toLowerCase().includes(query) || c.tags.some((t) => t.includes(query))) &&
-        (filter === "all" || (filter === "due" ? new Date(c.due_at) <= now : c.last_reviewed_at === null)),
+        (filter === "all" || (filter === "due" ? c.due_at !== null && new Date(c.due_at) <= now : c.last_reviewed_at === null)),
     );
   }, [cards.data, query, filter]);
 
   const columns: Column<Flashcard>[] = [
-    { key: "front", header: "Question", render: (c) => <RichText text={c.front} /> },
-    {
-      key: "difficulty",
-      header: "Difficulty",
-      width: "110px",
-      render: (c) => <Badge tone={c.difficulty === "easy" ? "ok" : c.difficulty === "hard" ? "danger" : "warn"}>{c.difficulty}</Badge>,
-    },
-    { key: "due", header: "Next review", width: "140px", render: (c) => (c.last_reviewed_at ? formatDue(c.due_at) : <Badge tone="accent">New</Badge>) },
+    { key: "front", header: "Question", render: (c) => <CardText card={c} side="front" /> },
+    deck?.topic
+      ? {
+          key: "section",
+          header: "Section",
+          width: "220px",
+          render: (c) => c.section && <Link to={`/learn/${c.section.topic}#${c.section.key}`}>{c.section.title}</Link>,
+        }
+      : {
+          key: "difficulty",
+          header: "Difficulty",
+          width: "110px",
+          render: (c) => <Badge tone={c.difficulty === "easy" ? "ok" : c.difficulty === "hard" ? "danger" : "warn"}>{c.difficulty}</Badge>,
+        },
+    { key: "due", header: "Next review", width: "140px", render: (c) => (c.last_reviewed_at && c.due_at ? formatDue(c.due_at) : <Badge tone="accent">New</Badge>) },
     {
       key: "actions",
       header: "",
@@ -60,13 +70,15 @@ export function DeckPage() {
 
   return (
     <Page
+      crumbs={[{ label: "Study", to: "/study" }]}
       title={deck?.title ?? slug}
       subtitle={deck?.description || undefined}
       actions={
         <>
-          <Button onClick={() => setAdding(true)}>Add flashcard</Button>
-          <Button variant="primary" disabled={!deck?.due} onClick={() => navigate(`/study/session/${slug}`)}>
-            Study {deck?.due ? `(${deck.due})` : ""}
+          {deck?.topic && <Button onClick={() => navigate(`/learn/${deck.topic}`)}>Read the notes</Button>}
+          {!deck?.topic && <Button onClick={() => setAdding(true)}>Add flashcard</Button>}
+          <Button variant="primary" disabled={!ready} onClick={() => navigate(`/study/session/${slug}`)}>
+            Study {ready ? `(${ready})` : ""}
           </Button>
         </>
       }
@@ -84,14 +96,13 @@ export function DeckPage() {
         {(deleteCard.error ?? deleteDeck.error) && <Note tone="danger">{(deleteCard.error ?? deleteDeck.error)?.message}</Note>}
       </Stack>
 
-      <Row justify="space-between" wrap>
-        <Link to="/study">Back to Study</Link>
-        {deck && !deck.managed && (
+      {deck && !deck.managed && (
+        <Row justify="flex-end">
           <ConfirmButton onConfirm={() => deleteDeck.mutate(slug, { onSuccess: () => navigate("/study") })} confirmLabel="Delete deck and its flashcards?">
             Delete deck
           </ConfirmButton>
-        )}
-      </Row>
+        </Row>
+      )}
       <AddFlashcardModal slug={slug} open={adding} onClose={() => setAdding(false)} />
     </Page>
   );

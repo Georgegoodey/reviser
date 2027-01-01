@@ -13,7 +13,7 @@ export function SessionPage() {
     <Page title="Study" narrow>
       <Async loading={queue.isLoading} error={queue.error}>
         {queue.data && queue.data.length > 0 ? (
-          <StudySession cards={queue.data} backTo={back} />
+          <StudySession cards={queue.data} end={<Link to={back}>Back</Link>} />
         ) : (
           <Empty title="Nothing due" action={<Link to={back}>Back</Link>} />
         )}

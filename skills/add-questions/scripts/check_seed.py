@@ -27,7 +27,7 @@ TOPIC = re.compile(r"INSERT INTO topics \(slug, title, (path|category|field, cat
 QUESTION = re.compile(
     r"SELECT id, '([^']+)', '(\w+)',\s*\$\$(.*?)\$\$,\s*\$\$(.*?)\$\$,\s*'([^']+)',\s*ARRAY\[.*?\]\s*"
     r"FROM topics WHERE slug = '([^']+)'\s*RETURNING id\s*\)(.*?)AS v\(position, text, is_correct\);", re.S)
-ANCHOR = re.compile(r"""\b(?:id|name)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^"'\s>]+))""")
+ANCHOR = re.compile(r"""\b(?:id|name)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^"'\s>]+))""", re.I)
 CHOICE = re.compile(r"\((\d), \$\$(.*?)\$\$, (true|false)\)", re.S)
 
 

@@ -11,10 +11,12 @@ router = APIRouter(prefix="/api/study", tags=["study"])
 
 
 @router.get("/queue")
-def queue(session: SessionDep, now: NowDep, deck: str | None = None,
+def queue(session: SessionDep, now: NowDep, deck: str | None = None, section: str | None = None,
           limit: Annotated[int, Query(ge=1, le=200)] = 20) -> list[FlashcardOut]:
-    """Flashcards due now, most overdue first. Pass `deck` (a slug) to study one deck."""
-    return [flashcard_out(c) for c in service.due_flashcards(session, now, deck, limit)]
+    """Flashcards due now, most overdue first. Pass `deck` (a slug) to study one deck.
+
+    For the deck of a topic's notes this includes the cards not started yet; `section` narrows it to one section."""
+    return [flashcard_out(c) for c in service.due_flashcards(session, now, deck, section, limit)]
 
 
 @router.post("/review")

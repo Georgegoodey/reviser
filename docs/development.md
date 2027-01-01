@@ -27,13 +27,13 @@ npm run typecheck
 npm run build
 ```
 
-Start the database first (`docker compose up -d db`). Backend tests run against a real Postgres: a `reviser_test` database on the same container, created if missing and migrated at the start of the run; its user tables are emptied before each test, and the clock is frozen (`app.state.now`). If Postgres is unreachable the run stops with a message. Test files: `test_srs.py` (scheduling maths), `test_seed.py` (flashcard sync), `test_api.py` (flashcard endpoints), `test_quizzes.py`, `test_constraints.py` (the database refuses bad data), `test_question_bank.py` (the shipped questions).
+Start the database first (`docker compose up -d db`). Backend tests run against a real Postgres: a `reviser_test` database on the same container, created if missing and migrated at the start of the run; its user tables are emptied before each test, and the clock is frozen (`app.state.now`). If Postgres is unreachable the run stops with a message. Test files: `test_srs.py` (scheduling maths), `test_seed.py` (flashcard sync), `test_api.py` (flashcard endpoints), `test_quizzes.py`, `test_constraints.py` (the database refuses bad data), `test_question_bank.py` (the shipped questions), `test_notes.py` (Learn), `test_note_content.py` (the shipped notes, in a database of its own that is built from nothing).
 
 **Migrations:** `alembic upgrade head`, `alembic revision --autogenerate -m "what changed"` (read the result before keeping it), `alembic check` (models and migrations agree). Run them from `backend/`.
 
 ## Adding things
 
-**A flashcard deck:** edit or add a JSON file under `backend/app/content/`. **Multiple choice questions:** add a SQL seed file and a migration that runs it. See [question bank](features/question-bank.md).
+**A flashcard deck:** edit or add a JSON file under `backend/app/content/`. **Multiple choice questions:** add a SQL seed file and a migration that runs it. See [question bank](features/question-bank.md). **Notes:** see [Learn](features/learn.md).
 
 **An endpoint:** put the behaviour in a function in `services/`, add a thin route in `api/`, add the request or response type to `schemas.py` and `frontend/src/lib/types.ts`, then a test in `tests/test_api.py`.
 

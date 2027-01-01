@@ -148,6 +148,13 @@ def downgrade() -> None:
     op.execute("DELETE FROM topics WHERE slug IN ('first-topic', 'second-topic')")     # refused if a test used their questions
 ```
 
+**If the topic has notes** (rows in `note_sections`), give each new question the section that teaches it, in the same migration. A test fails otherwise. If no section teaches it, extend the notes first: see [write-notes](../write-notes/SKILL.md).
+
+```sql
+UPDATE mc_questions q SET section_id = s.id FROM note_sections s JOIN topics t ON t.id = s.topic_id
+WHERE q.topic_id = t.id AND t.slug = 'linear-algebra' AND s.key = 'eigenvectors' AND q.key IN ('new-question');
+```
+
 The API applies new migrations when it starts. To apply them by hand, run `alembic upgrade head` in `backend` with the project's virtual environment.
 
 ## Changing questions that are already loaded
@@ -162,7 +169,7 @@ Never edit a seed file or migration that others may already have applied. Add a 
   WHERE key = 'old-key' AND topic_id = (SELECT id FROM topics WHERE slug = 'graph-dags');
   ```
 
-- **Splitting a topic:** create the new topics and point each question at the right one with `UPDATE mc_questions SET topic_id = ...`. Its answers move with it. Migration `0020` is a worked example that also reverses itself.
+- **Splitting a topic:** create the new topics and point each question at the right one with `UPDATE mc_questions SET topic_id = ...`. Its answers move with it. If the topic has notes, set `section_id` to a section of the new topic, or to `NULL`, in the same statement. Migration `0020` is a worked example that also reverses itself.
 - **Moving or renaming a heading:** update `path` on every topic below it.
 
   ```sql

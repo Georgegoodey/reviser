@@ -6,6 +6,7 @@ import "./app.css";
 
 const NAV = [
   { to: "/", label: "Test", section: "/test" },
+  { to: "/learn", label: "Learn", section: "/learn" },
   { to: "/study", label: "Study", section: "/study" },
   { to: "/insights", label: "Insights", section: "/insights" },
 ];

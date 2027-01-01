@@ -1,10 +1,10 @@
 # Question bank
 
-Two kinds of material, stored differently because they behave differently.
+Two kinds of material, stored differently because they behave differently. The notes in [Learn](learn.md) and their flashcards are SQL rows too.
 
 ## Multiple choice: SQL rows
 
-About 2,430 questions in 97 topics, as plain SQL in `backend/migrations/seed/NN_topic.sql`. Alembic data migrations run the files, each in one transaction:
+About 2,460 questions in 98 topics, as plain SQL in `backend/migrations/seed/NN_topic.sql`. Alembic data migrations run the files, each in one transaction:
 
 | Migration | Files | Topics |
 | --- | --- | --- |
@@ -31,6 +31,7 @@ About 2,430 questions in 97 topics, as plain SQL in `backend/migrations/seed/NN_
 | `0025_seed_system_design_security_programming` | 78 to 85 | System design: distributed systems, scaling and caching, observability. Security: cryptography, web security. TypeScript, functional programming, Git |
 | `0026_seed_economics_ai_mathematics` | 86 to 96 | Economics: game theory, decision theory, markets and incentives. Training language models, interpretability, computer vision. Information theory, Bayesian and causal reasoning, combinatorics, real analysis and topology, numerical computing |
 | `0027_seed_machines_languages_queries` | 97 to 103 | Computer architecture, concurrency, compilers and interpreters, formal verification. Rust ownership, React and the browser. SQL queries |
+| `0030_seed_first_notes` | 104 | Programming basics. Files 105 to 107 are the first notes: see [Learn](learn.md) |
 
 Each file inserts one topic and then, per question, one `WITH q AS (INSERT INTO mc_questions ... RETURNING id) INSERT INTO mc_choices ...` statement with four choices and exactly one correct. Text is dollar-quoted (`$$ ... $$`) so apostrophes and backticks need no escaping.
 
@@ -42,7 +43,7 @@ Rules every question follows:
 - Four choices, one correct, the correct position spread evenly over 0 to 3.
 - A mix of easy, medium and hard, with an explanation of why.
 
-`backend/tests/test_question_bank.py` checks the loaded bank: at least 2,430 questions in 97 topics, four choices and one correct each, an https source and an explanation, all three difficulties in every topic, correct answers spread over all positions, named headings above every topic, and no repeated question.
+`backend/tests/test_question_bank.py` checks the loaded bank: at least 2,455 questions in 98 topics, four choices and one correct each, an https source and an explanation, all three difficulties in every topic, correct answers spread over all positions, named headings above every topic, and no repeated question.
 
 To add, replace or retire questions, follow [`skills/add-questions/SKILL.md`](../../skills/add-questions/SKILL.md). It is plain Markdown with one format check script, so a person or any coding assistant can use it. In short: a new seed file, an independent check, and a new migration. Seed files and migrations that others may have applied are never edited. A topic names its `path`, the headings it sits under from the outside in, and a heading always sits in the same place; a test checks this.
 

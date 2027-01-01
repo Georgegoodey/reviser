@@ -4,26 +4,27 @@ from app.api.deps import NowDep, SessionDep
 from app.db.models import Flashcard
 from app.schemas import DeckCreate, DeckOut, FlashcardCreate, FlashcardOut
 from app.services import decks as service
+from app.services.notes import section_ref
 
 router = APIRouter(prefix="/api", tags=["decks"])
 
 
 def flashcard_out(card: Flashcard) -> FlashcardOut:
     return FlashcardOut.model_validate({**{c.name: getattr(card, c.name) for c in Flashcard.__table__.columns},
-                                        "deck_slug": card.deck.slug})
+                                        "deck_slug": card.deck.slug, "section": section_ref(card.section)})
 
 
 @router.get("/decks")
 def list_decks(session: SessionDep, now: NowDep) -> list[DeckOut]:
     return [DeckOut(slug=d.slug, title=d.title, description=d.description, source_project=d.source_project,
-                    managed=d.managed, **counts)
+                    managed=d.managed, topic=d.topic.slug if d.topic else None, **counts)
             for d, counts in service.list_decks(session, now)]
 
 
 @router.post("/decks", status_code=201)
 def create_deck(body: DeckCreate, session: SessionDep) -> DeckOut:
     d = service.create_deck(session, body)
-    return DeckOut(slug=d.slug, title=d.title, description=d.description, source_project=None, managed=False,
+    return DeckOut(slug=d.slug, title=d.title, description=d.description, source_project=None, managed=False, topic=None,
                    total=0, due=0, new=0)
 
 

@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { cx } from "@/lib";
+import { Breadcrumbs, type Crumb } from "../Breadcrumbs";
 import "./layout.css";
 
 type Gap = 1 | 2 | 3 | 4 | 5 | 6;
@@ -56,6 +57,8 @@ export function Spacer() {
 }
 
 interface PageProps {
+  /** The pages above this one, outermost first. */
+  crumbs?: Crumb[];
   title: ReactNode;
   subtitle?: ReactNode;
   /** Buttons shown beside the title. */
@@ -66,9 +69,10 @@ interface PageProps {
 }
 
 /** The standard page: a title row and then the content. */
-export function Page({ title, subtitle, actions, narrow, children }: PageProps) {
+export function Page({ crumbs, title, subtitle, actions, narrow, children }: PageProps) {
   return (
     <div className={cx("page", narrow && "page-narrow")}>
+      {crumbs && <Breadcrumbs items={crumbs} />}
       <header className="page-header">
         <div>
           <h1>{title}</h1>

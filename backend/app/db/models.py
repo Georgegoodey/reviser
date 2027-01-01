@@ -2,7 +2,8 @@
 
 Flashcards and multiple choice questions are separate tables because they are studied differently: flashcards are scheduled
 (spaced repetition, see app/services/srs.py) while multiple choice questions are asked in quizzes, and every quiz and answer
-is kept as history. Topics group the questions; decks group the flashcards.
+is kept as history. Topics group the questions; decks group the flashcards. Notes teach a topic in sections, and each section
+names the questions and flashcards that go with it.
 
 Integrity lives in the database, not only in the services:
   * a choice can only be answered if it belongs to the question it was answered for (composite foreign keys);
@@ -67,8 +68,11 @@ class Deck(Base):
     description: Mapped[str] = mapped_column(Text, default="", server_default="")
     source_project: Mapped[str | None] = mapped_column(String(200), default=None)
     managed: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")   # comes from a content file
+    # set on the deck that holds the flashcards of a topic's notes; it is loaded by a migration, not from a content file
+    topic_id: Mapped[int | None] = mapped_column(ForeignKey("topics.id", ondelete="CASCADE"), unique=True, default=None)
     created_at: Mapped[datetime] = mapped_column(TZ, default=utcnow, server_default=NOW)
 
+    topic: Mapped["Topic | None"] = relationship()
     flashcards: Mapped[list["Flashcard"]] = relationship(back_populates="deck", cascade="all, delete-orphan",
                                                          passive_deletes=True)
 
@@ -83,11 +87,15 @@ class Flashcard(Base):
         CheckConstraint("ease >= 1.3", name="ease_floor"),
         CheckConstraint("interval_days >= 0 AND repetitions >= 0 AND lapses >= 0", name="counters_not_negative"),
         CheckConstraint("source IS NULL OR source ~ '^https://'", name="source_is_https"),
+        # a section's card has no due date until its first review, so loading notes makes nothing due
+        CheckConstraint("CASE WHEN section_id IS NULL THEN due_at IS NOT NULL "
+                        "ELSE (due_at IS NULL) = (last_reviewed_at IS NULL) END", name="due_once_started"),
         Index("ix_flashcards_due_at", "due_at"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     deck_id: Mapped[int] = mapped_column(ForeignKey("decks.id", ondelete="CASCADE"), index=True)
+    section_id: Mapped[int | None] = mapped_column(ForeignKey("note_sections.id", ondelete="CASCADE"), index=True, default=None)
     key: Mapped[str | None] = mapped_column(String(80), default=None)
     managed: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     front: Mapped[str] = mapped_column(Text)
@@ -103,10 +111,12 @@ class Flashcard(Base):
     interval_days: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     repetitions: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     lapses: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
-    due_at: Mapped[datetime] = mapped_column(TZ, default=utcnow, server_default=NOW)    # a new card is due immediately
+    # a deck's new card is due immediately; None is a section's card that has not been started
+    due_at: Mapped[datetime | None] = mapped_column(TZ, default=utcnow, server_default=NOW)
     last_reviewed_at: Mapped[datetime | None] = mapped_column(TZ, default=None)
 
     deck: Mapped[Deck] = relationship(back_populates="flashcards")
+    section: Mapped["NoteSection | None"] = relationship()
     reviews: Mapped[list["FlashcardReview"]] = relationship(back_populates="flashcard", cascade="all, delete-orphan",
                                                             passive_deletes=True)
 
@@ -153,11 +163,14 @@ class McQuestion(Base):
         CheckConstraint("source ~ '^https://'", name="source_is_https"),     # every question can be checked
         CheckConstraint("feedback <@ ARRAY['too_hard', 'too_easy', 'irrelevant', 'bad_wording']", name="feedback_known"),
         CheckConstraint("NOT feedback @> ARRAY['too_hard', 'too_easy']", name="feedback_hard_or_easy"),
+        # a question's section must be one of its own topic's sections
+        ForeignKeyConstraint(["topic_id", "section_id"], ["note_sections.topic_id", "note_sections.id"]),
         Index("ix_mc_questions_topic_difficulty", "topic_id", "difficulty"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id", ondelete="CASCADE"))
+    section_id: Mapped[int | None] = mapped_column(index=True, default=None)     # the part of the topic's notes that teaches it
     key: Mapped[str] = mapped_column(String(80))                    # stable id inside the topic
     difficulty: Mapped[str] = mapped_column(String(10), default="medium", server_default="medium")
     front: Mapped[str] = mapped_column(Text)
@@ -192,6 +205,46 @@ class McChoice(Base):
     question: Mapped[McQuestion] = relationship(back_populates="choices")
 
 
+# ── notes ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+class NoteSection(Base):
+    """One part of a topic's notes. A topic has notes when it has sections."""
+
+    __tablename__ = "note_sections"
+    __table_args__ = (
+        UniqueConstraint("topic_id", "key"),
+        UniqueConstraint("topic_id", "position"),
+        UniqueConstraint("topic_id", "id"),      # lets a question reference "this section of this topic"
+        CheckConstraint("position >= 0", name="position_not_negative"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id", ondelete="CASCADE"))
+    key: Mapped[str] = mapped_column(String(80))                    # stable id inside the topic, used in links
+    position: Mapped[int] = mapped_column(Integer)                  # 0-based reading order
+    title: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text)                         # Markdown; `[1]` refers to source number 1
+
+    topic: Mapped[Topic] = relationship()
+    sources: Mapped[list["NoteSource"]] = relationship(cascade="all, delete-orphan", passive_deletes=True,
+                                                       order_by="NoteSource.number")
+
+
+class NoteSource(Base):
+    """A page that supports what a section says."""
+
+    __tablename__ = "note_sources"
+    __table_args__ = (
+        CheckConstraint("number > 0", name="number_positive"),
+        CheckConstraint("url ~ '^https://'", name="url_is_https"),
+    )
+
+    section_id: Mapped[int] = mapped_column(ForeignKey("note_sections.id", ondelete="CASCADE"), primary_key=True)
+    number: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    title: Mapped[str] = mapped_column(String(200))
+    url: Mapped[str] = mapped_column(String(300))
+
+
 # ── quiz history ─────────────────────────────────────────────────────────────────────────────────────────────
 
 quiz_topics = Table(
@@ -210,9 +263,12 @@ class Quiz(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     difficulty: Mapped[str | None] = mapped_column(String(10), default=None)   # None means any difficulty
+    # set when the quiz tested one section of a topic's notes
+    section_id: Mapped[int | None] = mapped_column(ForeignKey("note_sections.id", ondelete="SET NULL"), index=True, default=None)
     started_at: Mapped[datetime] = mapped_column(TZ, default=utcnow, server_default=NOW, index=True)
     finished_at: Mapped[datetime | None] = mapped_column(TZ, default=None)
 
+    section: Mapped[NoteSection | None] = relationship()
     topics: Mapped[list[Topic]] = relationship(secondary=quiz_topics, order_by=(Topic.path, Topic.title))
     questions: Mapped[list["QuizQuestion"]] = relationship(back_populates="quiz", cascade="all, delete-orphan",
                                                            passive_deletes=True, order_by="QuizQuestion.position")

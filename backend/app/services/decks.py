@@ -4,11 +4,14 @@ from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.errors import Conflict, NotFound
-from app.db.models import Deck, Flashcard
+from app.db.models import Deck, Flashcard, NoteSection
 from app.schemas import DeckCreate, FlashcardCreate
+
+# the section a card belongs to is shown with the card, so it is read in the same query
+WITH_SECTION = joinedload(Flashcard.section).joinedload(NoteSection.topic)
 
 
 def get_deck(session: Session, slug: str) -> Deck:
@@ -33,7 +36,7 @@ def deck_counts(session: Session, now: datetime) -> dict[int, dict[str, int]]:
 
 def list_decks(session: Session, now: datetime) -> list[tuple[Deck, dict[str, int]]]:
     counts = deck_counts(session, now)
-    decks = session.scalars(select(Deck).order_by(Deck.title)).all()
+    decks = session.scalars(select(Deck).options(joinedload(Deck.topic)).order_by(Deck.title)).all()
     return [(d, counts.get(d.id, {"total": 0, "due": 0, "new": 0})) for d in decks]
 
 
@@ -55,13 +58,14 @@ def create_deck(session: Session, body: DeckCreate) -> Deck:
 def delete_deck(session: Session, slug: str) -> None:
     deck = get_deck(session, slug)
     if deck.managed:
-        raise Conflict("This deck comes from a content file and would come back on the next start. Remove the file instead.")
+        raise Conflict("This deck comes with the app and cannot be deleted here")
     session.delete(deck)
 
 
 def list_flashcards(session: Session, slug: str) -> list[Flashcard]:
     deck = get_deck(session, slug)
-    return list(session.scalars(select(Flashcard).where(Flashcard.deck_id == deck.id).order_by(Flashcard.id)).all())
+    return list(session.scalars(select(Flashcard).options(WITH_SECTION)
+                                .where(Flashcard.deck_id == deck.id).order_by(Flashcard.id)))
 
 
 def add_flashcard(session: Session, slug: str, body: FlashcardCreate) -> Flashcard:
@@ -77,5 +81,5 @@ def delete_flashcard(session: Session, flashcard_id: int) -> None:
     if card is None:
         raise NotFound("No such flashcard")
     if card.managed:
-        raise Conflict("This card comes from a content file and would come back on the next start. Edit the file instead.")
+        raise Conflict("This flashcard comes with the app and cannot be deleted here")
     session.delete(card)

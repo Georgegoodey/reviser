@@ -50,7 +50,9 @@ def sync_content(session: Session, content_dir: Path) -> dict[str, int]:
     """Make the database match the content files. Returns how many decks and cards were added, updated and removed."""
     counts = {"decks": 0, "added": 0, "updated": 0, "removed": 0}
     specs = load_files(content_dir)
-    for gone_deck in session.scalars(select(Deck).where(Deck.managed.is_(True), Deck.slug.not_in([d.slug for d in specs]))):
+    # decks of a topic's notes have no file: a migration loads them, and they are not touched here
+    gone_decks = select(Deck).where(Deck.managed.is_(True), Deck.topic_id.is_(None), Deck.slug.not_in([d.slug for d in specs]))
+    for gone_deck in session.scalars(gone_decks):
         session.delete(gone_deck)      # its file was removed
     for spec in specs:
         deck = session.scalar(select(Deck).where(Deck.slug == spec.slug))

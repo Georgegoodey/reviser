@@ -12,8 +12,10 @@ export const decksApi = {
 };
 
 export const studyApi = {
-  queue: (deck: string | undefined, limit = 50) =>
-    request<Flashcard[]>(`/api/study/queue?limit=${limit}${deck ? `&deck=${encodeURIComponent(deck)}` : ""}`),
+  queue: (deck?: string, section?: string, limit = 50) => {
+    const query = new URLSearchParams({ limit: String(limit), ...(deck && { deck }), ...(section && { section }) });
+    return request<Flashcard[]>(`/api/study/queue?${query}`);
+  },
   review: (flashcardId: number, grade: Grade) =>
     request<ReviewResult>("/api/study/review", jsonInit("POST", { flashcard_id: flashcardId, grade })),
 };

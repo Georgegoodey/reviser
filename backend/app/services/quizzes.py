@@ -2,10 +2,11 @@
 from datetime import datetime
 
 from sqlalchemy import Select, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.errors import Conflict, InvalidInput, NotFound
-from app.db.models import McChoice, McQuestion, Quiz, QuizAnswer, QuizQuestion, Topic, quiz_topics
+from app.db.models import McChoice, McQuestion, NoteSection, Quiz, QuizAnswer, QuizQuestion, Topic, quiz_topics
 from app.schemas import (
     AnswerDetail,
     AnswerIn,
@@ -15,6 +16,8 @@ from app.schemas import (
     QuizOut,
     QuizQuestionOut,
     QuizSummary,
+    SectionRef,
+    SectionScore,
     TopicOut,
     TopicRef,
 )
@@ -31,15 +34,21 @@ def list_topics(session: Session) -> list[TopicOut]:
         ).outerjoin(McQuestion, (McQuestion.topic_id == Topic.id) & McQuestion.retired.is_(False))
         .group_by(Topic.id).order_by(Topic.path, Topic.title)
     ).all()
+    # sections of the notes, and how many have a finished test
+    notes = {topic_id: (sections, tested) for topic_id, sections, tested in session.execute(
+        select(NoteSection.topic_id, func.count(func.distinct(NoteSection.id)), func.count(func.distinct(Quiz.section_id)))
+        .outerjoin(Quiz, (Quiz.section_id == NoteSection.id) & Quiz.finished_at.is_not(None)).group_by(NoteSection.topic_id))}
     return [TopicOut(slug=t.slug, title=t.title, path=t.path, description=t.description, source_project=t.source_project,
-                     total=total, easy=easy, medium=medium, hard=hard)
+                     total=total, easy=easy, medium=medium, hard=hard,
+                     sections=notes.get(t.id, (0, 0))[0], sections_tested=notes.get(t.id, (0, 0))[1])
             for t, total, easy, medium, hard in rows]
 
 
 def start_quiz(session: Session, body: QuizCreate, now: datetime) -> QuizOut:
     """Draw `count` random questions (fewer if there are not enough) and fix them, in order, as the quiz's questions.
 
-    The questions come from the chosen topics, or from every topic when none are chosen."""
+    The questions come from the chosen topics, or from every topic when none are chosen.
+    With a section, they come only from that section of the topic's notes."""
     slugs = set(body.topics)
     topics = list(session.scalars(select(Topic).where(Topic.slug.in_(slugs)))) if slugs else []
     missing = slugs - {t.slug for t in topics}
@@ -48,13 +57,21 @@ def start_quiz(session: Session, body: QuizCreate, now: datetime) -> QuizOut:
     pick = select(McQuestion.id).where(McQuestion.retired.is_(False))
     if topics:
         pick = pick.where(McQuestion.topic_id.in_([t.id for t in topics]))
+    section = None
+    if body.section:
+        if len(topics) != 1:
+            raise InvalidInput("Choose the one topic that the section belongs to")
+        section = session.scalar(select(NoteSection).where(NoteSection.topic_id == topics[0].id, NoteSection.key == body.section))
+        if section is None:
+            raise NotFound(f"No section called '{body.section}' in '{topics[0].title}'")
+        pick = pick.where(McQuestion.section_id == section.id)
     if body.difficulty:
         pick = pick.where(McQuestion.difficulty == body.difficulty)
     ids = list(session.scalars(pick.order_by(func.random()).limit(body.count)).all())
     if not ids:
         raise InvalidInput("No questions match those topics and that difficulty")
 
-    quiz = Quiz(topics=topics, difficulty=body.difficulty, started_at=now)
+    quiz = Quiz(topics=topics, section=section, difficulty=body.difficulty, started_at=now)
     quiz.questions = [QuizQuestion(question_id=qid, position=i) for i, qid in enumerate(ids)]
     session.add(quiz)
     session.flush()
@@ -95,7 +112,11 @@ def _topics_by_quiz(session: Session, quiz_ids: list[int]) -> dict[int, list[Top
 
 def _to_summaries(session: Session, rows) -> list[QuizSummary]:
     topics = _topics_by_quiz(session, [quiz.id for quiz, *_ in rows])
-    return [QuizSummary(id=quiz.id, topics=topics[quiz.id], difficulty=quiz.difficulty, started_at=quiz.started_at,
+    sections = {s.id: SectionRef(topic=s.topic.slug, key=s.key, title=s.title) for s in session.scalars(
+        select(NoteSection).options(joinedload(NoteSection.topic))
+        .where(NoteSection.id.in_({quiz.section_id for quiz, *_ in rows if quiz.section_id})))}
+    return [QuizSummary(id=quiz.id, topics=topics[quiz.id], section=sections.get(quiz.section_id),
+                        difficulty=quiz.difficulty, started_at=quiz.started_at,
                         finished_at=quiz.finished_at, total=total, answered=answered, correct=correct)
             for quiz, total, answered, correct in rows]
 
@@ -111,6 +132,15 @@ def get_summary(session: Session, quiz_id: int) -> QuizSummary:
     if not rows:
         raise NotFound("No such test")
     return _to_summaries(session, rows)[0]
+
+
+def latest_section_scores(session: Session, section_ids: list[int]) -> dict[int, SectionScore]:
+    """The result of the latest finished quiz on each section that has one."""
+    rows = session.execute(
+        _summary_query().where(Quiz.section_id.in_(section_ids), Quiz.finished_at.is_not(None))
+        .ext(distinct_on(Quiz.section_id)).order_by(Quiz.section_id, Quiz.finished_at.desc(), Quiz.id.desc())
+    ).all()
+    return {quiz.section_id: SectionScore(quiz_id=quiz.id, correct=correct, total=total) for quiz, total, _, correct in rows}
 
 
 def _detail(question: McQuestion, picked_choice_id: int) -> AnswerDetail:

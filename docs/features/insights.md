@@ -6,7 +6,7 @@ The page shows how many answers were right for each subject, topic and difficult
 
 ## What it shows
 
-The page shows one level of headings at a time. It opens on all subjects; click one to see what is inside it, down to single topics. The trail at the top goes back up. The level and the picked topic are in the address (`?in=Programming&in=Python&topic=...`), so Back and bookmarks work.
+The page shows one level of headings at a time. It opens on all subjects; click one to see what is inside it, down to single topics. The breadcrumbs at the top go back up. The level and the picked topic are in the address (`?in=Programming&in=Python&topic=...`), so Back and bookmarks work.
 
 | Item | Meaning |
 |---|---|

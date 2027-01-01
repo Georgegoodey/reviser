@@ -1,11 +1,10 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { Async, Button, Card, Empty, Page, Row, Section, StatStrip } from "@/components";
+import { Async, Breadcrumbs, Button, Card, Empty, Page, Row, Section, StatStrip } from "@/components";
 import { useFailures } from "@/hooks";
-import { accuracy, groupsUnder, isUnder, total, weakest, type TopicGroup } from "@/lib";
+import { accuracy, groupsUnder, headingUrl, isUnder, total, weakest, type TopicGroup } from "@/lib";
 import { GroupChart } from "./GroupChart";
 import { GroupTable } from "./GroupTable";
 import { MissedQuestions } from "./MissedQuestions";
-import { Trail } from "./Trail";
 import "./insights.css";
 
 const weakestStat = (label: string, group?: TopicGroup) => ({
@@ -43,7 +42,7 @@ export function InsightsPage() {
         )}
         {data && data.answered > 0 && (
           <>
-            <Trail path={path} onPick={(next) => go(next)} />
+            <Breadcrumbs items={["All subjects", ...path].map((label, i) => ({ label, to: i < path.length ? headingUrl("/insights", path.slice(0, i)) : undefined }))} />
             {overall.answered === 0 ? (
               <Card><Empty title={`No answers in ${path[path.length - 1]} yet`} action={<Link to="/">Take a test</Link>} /></Card>
             ) : (

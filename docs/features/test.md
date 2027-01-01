@@ -21,12 +21,14 @@ The weakest topics come from `weakest` in `frontend/src/lib/topics.ts`, which [I
 4. Once a question is answered, four icon buttons can flag it: **Too hard**, **Too easy**, **Seems irrelevant** and **Bad wording**. Pointing at one shows its name, and clicking it again removes the flag. They also show on the results page.
 5. An unfinished test shows how many questions are left; open it to carry on.
 
+Tests started from the notes in [Learn](learn.md) run on Learn's own route, with the same questions, answers and history. In the test history, a section's test is listed as "Topic: Section" and opens in Learn. A test of a whole topic is listed and opens like any other.
+
 ## API
 
 | Endpoint | Does |
 |---|---|
 | `GET /api/topics` | Topics with their `path` (the headings they sit under, outside in) and question counts per difficulty, ordered by those then title |
-| `POST /api/quizzes` | Start a quiz (`topics`: a list of slugs, empty for every topic; `difficulty`; `count`); 404 if any slug is unknown, 400 if nothing matches |
+| `POST /api/quizzes` | Start a quiz (`topics`: a list of slugs, empty for every topic; `difficulty`; `count`; `section`, only with one topic, for a test started from [Learn](learn.md)); 404 if any slug is unknown, 400 if nothing matches |
 | `GET /api/quizzes` | History, newest first; each quiz lists its `topics` (empty means every topic) |
 | `GET /api/quizzes/{id}` | One quiz; answers appear only for answered questions |
 | `POST /api/quizzes/{id}/answers` | Answer a question; 409 if already answered, 400 if the choice is not that question's |

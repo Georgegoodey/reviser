@@ -1,5 +1,7 @@
 export { Badge } from "./Badge";
 export type { Tone } from "./Badge";
+export { Breadcrumbs } from "./Breadcrumbs";
+export type { Crumb } from "./Breadcrumbs";
 export { Button, ConfirmButton } from "./Button";
 export type { ButtonProps } from "./Button";
 export { Card, CardHeader } from "./Card";

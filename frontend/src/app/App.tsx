@@ -6,8 +6,11 @@ import { DeckPage, SessionPage, StudyPage } from "@/features/study";
 import { Header } from "./Header";
 import "./app.css";
 
-// The charts library is large, so it is only fetched when the Insights page is opened.
+// The charts and the formulas need large libraries, so Insights and Learn are only fetched when they are opened.
 const InsightsPage = lazy(() => import("@/features/insights").then((m) => ({ default: m.InsightsPage })));
+const LearnPage = lazy(() => import("@/features/learn").then((m) => ({ default: m.LearnPage })));
+const LearnTestPage = lazy(() => import("@/features/learn").then((m) => ({ default: m.LearnTestPage })));
+const NotesPage = lazy(() => import("@/features/learn/NotesPage").then((m) => ({ default: m.NotesPage })));
 
 /** Sends an old address to its new one, keeping the last part (`/quiz/5` to `/test/5`). */
 function Moved({ to }: { to: string }) {
@@ -20,14 +23,17 @@ export default function App() {
     <div className="app">
       <Header />
       <main className="app-main">
-        <Routes>
+        <Suspense fallback={<Spinner />}><Routes>
           <Route path="/" element={<TestPage />} />
           <Route path="/test/history" element={<HistoryPage />} />
           <Route path="/test/:id" element={<QuizRunPage />} />
+          <Route path="/learn" element={<LearnPage />} />
+          <Route path="/learn/:slug" element={<NotesPage />} />
+          <Route path="/learn/:slug/test/:id" element={<LearnTestPage />} />
           <Route path="/study" element={<StudyPage />} />
           <Route path="/study/decks/:slug" element={<DeckPage />} />
           <Route path="/study/session/:slug?" element={<SessionPage />} />
-          <Route path="/insights" element={<Suspense fallback={<Spinner />}><InsightsPage /></Suspense>} />
+          <Route path="/insights" element={<InsightsPage />} />
 
           {/* addresses from before Quiz became Test and Decks joined Study */}
           <Route path="/test" element={<Navigate to="/" replace />} />
@@ -38,7 +44,7 @@ export default function App() {
           <Route path="/study/:rest" element={<Moved to="/study/session" />} />
 
           <Route path="*" element={<Page title="Not found"><Empty title="That page does not exist" action={<Link to="/">Go to Test</Link>} /></Page>} />
-        </Routes>
+        </Routes></Suspense>
       </main>
     </div>
   );

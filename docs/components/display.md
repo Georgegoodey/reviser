@@ -1,6 +1,6 @@
 # Display components
 
-Code: `components/Badge/`, `components/Stats/`, `components/Table/`, `components/Code/`, `components/Empty/`.
+Code: `components/Badge/`, `components/Stats/`, `components/Table/`, `components/Code/`, `components/Markdown/`, `components/Empty/`.
 
 ## `Badge`
 
@@ -53,6 +53,17 @@ There is no sorting or paging yet; add them here when a list needs them rather t
 ```tsx
 <RichText text="Why does `create_app` take settings?" />
 ```
+
+## `Markdown`
+
+Text with headings, lists, tables, code and formulas (`$x$` in a line, `$$` on lines of their own). HTML in the text is shown as text, never run.
+
+| Prop | Notes |
+|---|---|
+| `text` | The Markdown |
+| `sources` | Optional `{ number, url }[]`. A `[1]` in the text becomes a link to source 1 |
+
+It is large, so it is not in the `components` index. Import it from `@/components/Markdown`, and only in a page that is loaded on demand or with `lazy`.
 
 ## `Empty`
 

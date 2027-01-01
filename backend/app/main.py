@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import decks, feedback, health, quizzes, stats, study
+from app.api import decks, feedback, health, notes, quizzes, stats, study
 from app.api.errors import register_error_handlers
 from app.core.config import Settings, get_settings
 from app.db import migrate
@@ -32,7 +32,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
     register_error_handlers(app)
-    for module in (health, decks, study, quizzes, feedback, stats):
+    for module in (health, decks, study, quizzes, notes, feedback, stats):
         app.include_router(module.router)
     return app
 
